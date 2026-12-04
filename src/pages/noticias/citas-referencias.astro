@@ -1,0 +1,102 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import IgCarousel from '../../components/IgCarousel.astro';
+import { citasSlides } from '../../data/noticias';
+---
+
+<BaseLayout title="Citar bien no es de nerds: Citas y Referencias · GIAF UANL" description="Regina Parra impartió la capacitación de citas y referencias del GIAF: cita textual vs. paráfrasis, APA 7 vs. Vancouver y PRISMA 2020." image="/noticias/citas-referencias/01-portada.webp">
+
+  <section class="article-hero">
+    <div class="section-inner" style="max-width:800px;">
+      <a href="/noticias" class="back-link reveal">← Noticias</a>
+      <p class="section-label reveal">Capacitación académica</p>
+      <h1 class="section-title art-h1"><span class="line-mask"><span>Citar bien no es de nerds,</span></span><span class="line-mask"><span style="--d:.1s"><em>es de científicos</em></span></span></h1>
+      <p class="art-lead reveal" style="--d:.2s">La segunda sesión del ciclo de capacitaciones de la coordinación académica estuvo a cargo de <strong>Regina Parra</strong>: cómo usar la voz de otros autores sin perder la tuya, qué estilo de referencias elegir y cómo filtrar la evidencia en una revisión sistemática.</p>
+      <div class="article-meta reveal" style="--d:.3s">
+        <span>Coordinación Académica GIAF</span>
+        <span>Diciembre 2026</span>
+        <span class="accent">4 min de lectura</span>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding: 3rem 0 0;">
+    <div class="section-inner reveal r-scale">
+      <IgCarousel id="citasCarousel" slides={citasSlides} category="Capacitación" interval={6500} />
+    </div>
+  </section>
+
+  <article class="article-body">
+
+    <h2>¿Por qué citar?</h2>
+    <p>Citar no es un trámite para que el profe no te baje puntos. Es la forma en que la ciencia deja rastro: cada afirmación que no es tuya debe poder rastrearse hasta su fuente, para que cualquiera pueda verificarla, replicarla o discutirla. En ciencias de la salud, donde las decisiones clínicas dependen de la evidencia, una referencia mal hecha es una evidencia que nadie puede comprobar.</p>
+
+    <h2>Dos formas de usar la voz de otro</h2>
+    <ul>
+      <li><strong>Cita textual (directa)</strong>: las palabras exactas del autor, entre comillas y con número de página. Si pasa de 40 palabras, va en un bloque aparte con sangría.</li>
+      <li><strong>Paráfrasis</strong>: explicas la idea con tus propias palabras. No lleva comillas ni página, solo autor y año. Es la forma recomendada porque demuestra que entendiste la fuente.</li>
+    </ul>
+    <p>La regla de oro: <strong>toda cita en el texto tiene su referencia en la lista final, y toda referencia de la lista aparece citada en el texto</strong>.</p>
+
+    <h2>APA 7 vs. Vancouver</h2>
+    <p>Son los dos estilos que más vas a encontrar en ciencias de la salud y del deporte:</p>
+    <ul>
+      <li><strong>APA 7</strong> es un sistema autor-fecha: en el texto escribes <em>(García, 2021)</em> y la lista final va en orden alfabético. Incluye hasta 20 autores por referencia.</li>
+      <li><strong>Vancouver</strong> es numérico: en el texto pones <em>[1]</em> o un superíndice, y la lista final sigue el orden de aparición. Lista hasta 6 autores y luego <em>et al.</em></li>
+    </ul>
+    <p>¿Cuál usar? El que pida la revista o tu institución. Lo que no se negocia es la consistencia: nunca mezcles estilos en un mismo trabajo. Un gestor bibliográfico como Zotero o Mendeley te ahorra horas y errores.</p>
+
+    <h2>PRISMA 2020: el filtro de la revisión sistemática</h2>
+    <p>Cuando haces una revisión sistemática no basta con citar bien: tienes que demostrar cómo llegaste a los estudios que incluiste. Para eso existe la declaración <strong>PRISMA 2020</strong>, cuyo diagrama de flujo documenta cuatro etapas:</p>
+    <ol>
+      <li><strong>Identificación</strong>: los registros que encontraste en cada base de datos (PubMed, LILACS, Cochrane…).</li>
+      <li><strong>Cribado</strong>: quitas duplicados y descartas por título y resumen.</li>
+      <li><strong>Elegibilidad</strong>: lees el texto completo y lo comparas con tus criterios de inclusión y exclusión.</li>
+      <li><strong>Inclusión</strong>: los estudios que sobreviven entran a tu síntesis.</li>
+    </ol>
+    <p>Cada número del diagrama tiene que cuadrar: si empezaste con 1 240 registros y terminaste con 32 estudios, el lector debe poder ver exactamente dónde se quedó cada uno.</p>
+
+    <blockquote>"En salud, la evidencia vale lo que vale su referencia."</blockquote>
+
+    <h2>Lo que sigue</h2>
+    <p>Con esta sesión, el equipo ya tiene las bases para buscar, leer y citar evidencia como lo exige una publicación científica. Las siguientes capacitaciones del ciclo se anunciarán en nuestras redes.</p>
+
+    <div class="fuente">
+      <p class="fuente-k">Fuente</p>
+      <p class="fuente-t">Capacitación "Citas y Referencias" · Coordinación Académica, GIAF — Grupo de Investigación en Anatomía Funcional, UANL.</p>
+    </div>
+
+  </article>
+
+  <div class="section-inner" style="max-width:800px; padding-bottom:6rem;">
+    <div class="art-banner reveal">
+      <div>
+        <p class="art-banner-t">¿Quieres estar en la próxima sesión?</p>
+        <p class="art-banner-s">Las capacitaciones están abiertas a estudiantes de FOD y Medicina UANL.</p>
+      </div>
+      <div class="art-banner-a">
+        <a href="/involucrate" class="btn-primary btn-white">Únete al GIAF <span class="btn-arrow">→</span></a>
+        <a href="https://instagram.com/giaf.uanl" target="_blank" rel="noopener" class="btn-outline btn-ghost-light">@giaf.uanl</a>
+      </div>
+    </div>
+  </div>
+
+</BaseLayout>
+
+<style>
+.back-link { display: inline-block; font-family: var(--mono); font-size: .66rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); text-decoration: none; margin-bottom: 1.5rem; transition: color .2s, transform .3s var(--ease-out); }
+.back-link:hover { color: var(--blue); transform: translateX(-4px); }
+.art-h1 { font-size: clamp(2.1rem, 5vw, 3.6rem); max-width: none; }
+.art-lead { font-size: 1.1rem; color: var(--text-2); line-height: 1.8; max-width: 640px; margin-top: 1.25rem; }
+.fuente { margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--border-lt); }
+.fuente-k { font-family: var(--mono); font-size: .64rem !important; letter-spacing: .16em; text-transform: uppercase; color: var(--muted) !important; margin-bottom: .4rem !important; }
+.fuente-t { font-size: .85rem !important; color: var(--muted) !important; line-height: 1.7 !important; }
+.art-banner { background: linear-gradient(120deg, var(--navy), #183a74); color: #fff; border-radius: 22px; padding: 2.25rem 2.5rem; display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; flex-wrap: wrap; }
+.art-banner-t { font-family: var(--serif); font-size: 1.6rem; font-weight: 600; line-height: 1.2; }
+.art-banner-s { font-size: .9rem; color: rgba(255,255,255,.65); }
+.art-banner-a { display: flex; gap: .75rem; flex-wrap: wrap; }
+@media (max-width: 640px) {
+  .art-banner { padding: 1.75rem 1.5rem; }
+  .art-banner-a, .art-banner-a a { width: 100%; }
+}
+</style>

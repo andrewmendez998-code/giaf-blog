@@ -13,12 +13,30 @@ export const metodologiaSlides: Slide[] = [
   { src: `${M}/04-cierre.webp`, alt: 'La IA apoya, no sustituye el criterio del investigador', title: 'El cierre: el lugar de la IA', text: 'La IA puede ayudarte a buscar y a redactar, pero nunca a diseñar tu metodología ni a interpretar tus resultados.' },
 ];
 
+const C = '/noticias/citas-referencias';
+export const citasSlides: Slide[] = [
+  { src: `${C}/01-portada.webp`, alt: 'Regina Parra sostiene una tablet que proyecta un holograma con el título Citas y Referencias', title: 'Citar bien es de científicos', text: 'Regina Parra impartió la capacitación de citas y referencias de la coordinación académica: por qué citar, cómo hacerlo y qué estilo usar.' },
+  { src: `${C}/02-tipos-de-cita.webp`, alt: 'Cita textual contra paráfrasis', title: 'Dos formas de usar la voz de otro', text: 'La cita textual copia palabras exactas entre comillas; la paráfrasis explica la idea con tus palabras. En ambas, toda cita lleva su referencia al final.' },
+  { src: `${C}/03-apa-vancouver.webp`, alt: 'Comparación entre los estilos APA 7 y Vancouver', title: 'APA 7 vs. Vancouver', text: 'APA usa autor y año con lista alfabética; Vancouver numera las citas en orden de aparición. Elige uno y sé consistente.' },
+  { src: `${C}/04-prisma.webp`, alt: 'Los cuatro filtros del diagrama PRISMA 2020', title: 'El filtro PRISMA 2020', text: 'Identificación, cribado, elegibilidad e inclusión: las cuatro etapas para reportar una revisión sistemática con transparencia.' },
+  { src: `${C}/05-cierre.webp`, alt: 'Cita bien, cita siempre, cita con estilo', title: 'Tu turno', text: 'En salud, la evidencia vale lo que vale su referencia. Cita bien, cita siempre, cita con estilo.' },
+];
+
 export interface Noticia {
   slug: string; cat: string; titulo: string; fecha: string; resumen: string;
   imgs?: string[]; emoji?: string; link?: string; pronto?: boolean;
 }
 
 export const noticias: Noticia[] = [
+  {
+    slug: 'citas-referencias',
+    imgs: citasSlides.map((s) => s.src),
+    cat: 'Capacitación',
+    titulo: 'Citar bien no es de nerds: capacitación de Citas y Referencias',
+    fecha: 'Diciembre 2026',
+    resumen: 'Regina Parra explicó cita textual vs. paráfrasis, APA 7 vs. Vancouver y el diagrama PRISMA 2020 para revisiones sistemáticas.',
+    link: '/noticias/citas-referencias',
+  },
   {
     slug: 'capacitacion-metodologia-investigacion',
     imgs: metodologiaSlides.map((s) => s.src),
