@@ -206,7 +206,7 @@ const total = String(slides.length).padStart(2, '0');
       const glowPos = [['28%','30%'],['72%','28%'],['55%','65%'],['30%','68%']];
 
       root.style.setProperty('--dur', interval + 'ms');
-      let index = 0, timer = 0, hovered = false, visible = false, userPaused = reduce;
+      let index = 0, timer = 0, hovered = false, visible = false, userPaused = false; // avanza solo aunque el sistema pida menos movimiento (solo se quitan las transiciones)
 
       const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]!));
 
@@ -259,14 +259,12 @@ const total = String(slides.length).padStart(2, '0');
       });
       root.classList.toggle('is-user-paused', userPaused);
 
-      root.addEventListener('mouseenter', () => { hovered = true; schedule(); });
-      root.addEventListener('mouseleave', () => { hovered = false; schedule(); });
       root.addEventListener('keydown', (e) => {
         if (e.key === 'ArrowRight') { e.preventDefault(); go(index + 1); }
         if (e.key === 'ArrowLeft')  { e.preventDefault(); go(index - 1); }
       });
       document.addEventListener('visibilitychange', schedule);
-      new IntersectionObserver(([en]) => { visible = en.isIntersecting; schedule(); }, { threshold: .35 }).observe(root);
+      new IntersectionObserver(([en]) => { visible = en.isIntersecting; schedule(); }, { threshold: .2 }).observe(root);
 
       /* Arrastre / swipe que sigue al dedo */
       let startX = 0, startY = 0, dx = 0, dragging = false, locked = false, moved = false;
@@ -281,7 +279,7 @@ const total = String(slides.length).padStart(2, '0');
         if (!locked) {
           if (Math.abs(mx) < 6 && Math.abs(my) < 6) return;
           if (Math.abs(my) > Math.abs(mx)) { dragging = false; return; }
-          locked = true; root.classList.add('is-dragging'); frame.setPointerCapture(e.pointerId);
+          locked = true; hovered = true; schedule(); root.classList.add('is-dragging'); frame.setPointerCapture(e.pointerId);
         }
         moved = true;
         dx = mx;
@@ -290,10 +288,10 @@ const total = String(slides.length).padStart(2, '0');
       });
       const end = () => {
         if (!dragging) return;
-        dragging = false; root.classList.remove('is-dragging');
+        dragging = false; hovered = false; root.classList.remove('is-dragging');
         const w = frame.clientWidth;
         if (Math.abs(dx) > w * 0.18) go(index + (dx < 0 ? 1 : -1));
-        else paint(false);
+        else { paint(false); schedule(); }
       };
       frame.addEventListener('pointerup', end);
       frame.addEventListener('pointercancel', end);

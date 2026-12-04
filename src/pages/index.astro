@@ -3,7 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import IgCarousel from '../components/IgCarousel.astro';
 import { proyectos } from '../data/proyectos';
 import { coordinaciones } from '../data/equipo';
-import { metodologiaSlides } from '../data/noticias';
+import { citasSlides } from '../data/noticias';
 
 const valores = ['Respeto', 'Ética profesional', 'Trabajo en equipo', 'Disciplina académica', 'Responsabilidad', 'Actualización científica', 'Cultura preventiva'];
 ---
@@ -17,11 +17,7 @@ const valores = ['Respeto', 'Ética profesional', 'Trabajo en equipo', 'Discipli
   <div class="blob blob-1"></div>
   <div class="blob blob-2"></div>
   <div class="intro-content">
-    <video id="intro-video" muted playsinline preload="auto" disablepictureinpicture>
-      <source src="/logo-intro.webm" type="video/webm"/>
-      <source src="/logo-intro.mp4" type="video/mp4"/>
-    </video>
-    <canvas id="intro-canvas" width="860" height="860"></canvas>
+    <video id="intro-video" muted playsinline preload="auto" disablepictureinpicture src="/logo-intro.mp4"></video>
     <p id="intro-skip">Toca para saltar</p>
   </div>
 </div>
@@ -154,7 +150,8 @@ const valores = ['Respeto', 'Ética profesional', 'Trabajo en equipo', 'Discipli
       <a href="/noticias" class="link-all reveal">Ver todas las noticias <span class="btn-arrow">→</span></a>
     </div>
     <div class="reveal r-scale">
-      <IgCarousel id="homeCarousel" slides={metodologiaSlides} href="/noticias/capacitacion-metodologia-investigacion" category="Capacitación" />
+      <IgCarousel id="homeCarousel" slides={citasSlides} href="/noticias/citas-referencias" category="Capacitación" interval={6500} />
+      <p class="prev-cap">Capacitación anterior: <a href="/noticias/capacitacion-metodologia-investigacion">Metodología de la Investigación →</a></p>
     </div>
   </div>
 </section>
@@ -212,25 +209,31 @@ const valores = ['Respeto', 'Ética profesional', 'Trabajo en equipo', 'Discipli
 </BaseLayout>
 
 <style>
+/* ══ NOTICIAS ══ */
+.prev-cap { margin-top: 1.25rem; font-family: var(--mono); font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.prev-cap a { color: var(--blue); text-decoration: none; }
+.prev-cap a:hover { text-decoration: underline; }
+
 /* ══ INTRO ══ */
 #video-intro {
-  position: fixed; inset: 0; z-index: 9999; background: #f0f4ff;
+  position: fixed; inset: 0; z-index: 9999; background: radial-gradient(60% 60% at 50% 45%, #13306a 0%, #081631 70%);
   display: flex; align-items: center; justify-content: center; overflow: hidden;
   transition: opacity .7s ease, visibility 0s linear .7s;
 }
 :global(html.no-intro) #video-intro { display: none; }
 #video-intro.is-hiding { opacity: 0; visibility: hidden; }
 .blob { position: absolute; border-radius: 50%; filter: blur(60px); pointer-events: none; }
-.blob-1 { width: 420px; height: 420px; background: rgba(37,99,235,.14); top: -120px; left: -100px; animation: blobA 9s ease-in-out infinite; }
-.blob-2 { width: 360px; height: 360px; background: rgba(37,99,235,.1); bottom: -90px; right: -90px; animation: blobB 11s ease-in-out infinite; }
+.blob-1 { width: 420px; height: 420px; background: rgba(80,140,255,.18); will-change: transform; top: -120px; left: -100px; animation: blobA 9s ease-in-out infinite; }
+.blob-2 { width: 360px; height: 360px; background: rgba(80,140,255,.12); will-change: transform; bottom: -90px; right: -90px; animation: blobB 11s ease-in-out infinite; }
 @keyframes blobA { 50% { transform: translate(60px, 40px) scale(1.1); } }
 @keyframes blobB { 50% { transform: translate(-50px, -30px) scale(1.08); } }
-.intro-content { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; }
-#intro-video { display: none; }
-#intro-canvas { width: min(78vw, 560px); height: auto; aspect-ratio: 1; display: block; }
+.intro-content { position: relative; display: flex; flex-direction: column; align-items: center; }
+/* el video tiene fondo negro: con screen el negro desaparece y las líneas brillan sobre el navy (GPU, sin JS) */
+#intro-video { width: min(78vw, 560px); height: auto; aspect-ratio: 1; display: block; mix-blend-mode: screen; filter: brightness(2.3) contrast(1.2); opacity: 0; transition: opacity .4s ease; }
+#intro-video.is-playing { opacity: 1; }
 #intro-skip {
   margin-top: 1rem; font-family: var(--mono); font-size: .64rem; letter-spacing: .2em; text-transform: uppercase;
-  color: rgba(30,50,120,.5); cursor: pointer; user-select: none; animation: blink 2s ease infinite;
+  color: rgba(207,224,255,.6); cursor: pointer; user-select: none; animation: blink 2s ease infinite;
 }
 @keyframes blink { 50% { opacity: .35; } }
 
@@ -376,26 +379,14 @@ const valores = ['Respeto', 'Ética profesional', 'Trabajo en equipo', 'Discipli
   const startHero = () => requestAnimationFrame(() => hero?.classList.add('is-in'));
   const overlay = document.getElementById('video-intro');
   const video = document.getElementById('intro-video') as HTMLVideoElement | null;
-  const canvas = document.getElementById('intro-canvas') as HTMLCanvasElement | null;
   const skipped = document.documentElement.classList.contains('no-intro');
-  if (skipped || !overlay || !video || !canvas) { overlay?.remove(); startHero(); return; }
+  if (skipped || !overlay || !video) { overlay?.remove(); startHero(); return; }
 
   document.body.style.overflow = 'hidden';
-  const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
-  const W = canvas.width, H = canvas.height;
-  let raf = 0, started = false, done = false;
-
-  function draw() {
-    if (video!.paused || video!.ended) return;
-    ctx.drawImage(video!, 0, 0, W, H);
-    const img = ctx.getImageData(0, 0, W, H); const d = img.data;
-    for (let i = 0; i < d.length; i += 4) if (d[i] > 238 && d[i + 1] > 238 && d[i + 2] > 238) d[i + 3] = 0;
-    ctx.putImageData(img, 0, 0);
-    raf = requestAnimationFrame(draw);
-  }
+  let started = false, done = false;
   function finish() {
     if (done) return; done = true;
-    cancelAnimationFrame(raf); clearTimeout(safety);
+    clearTimeout(safety); video!.pause();
     try { sessionStorage.setItem('giafIntro', '1'); } catch (e) {}
     overlay!.classList.add('is-hiding');
     document.body.style.overflow = '';
@@ -404,13 +395,13 @@ const valores = ['Respeto', 'Ética profesional', 'Trabajo en equipo', 'Discipli
   }
   function play() {
     if (started) return; started = true;
-    video!.play().then(draw).catch(() => { started = false; const s = document.getElementById('intro-skip'); if (s) s.textContent = '▶ Toca para entrar'; });
+    video!.play().then(() => video!.classList.add('is-playing')).catch(() => { started = false; const s = document.getElementById('intro-skip'); if (s) s.textContent = '▶ Toca para entrar'; });
   }
   if (video.readyState >= 3) play(); else { video.addEventListener('canplay', play, { once: true }); }
   video.addEventListener('ended', finish, { once: true });
   video.addEventListener('error', () => setTimeout(finish, 600), { once: true });
   overlay.addEventListener('click', finish);
-  const safety = setTimeout(finish, 9000); // nunca bloquear la página
+  const safety = setTimeout(finish, 8500); // nunca bloquear la página
 })();
 
 /* ── Misión / Visión: expandir ── */
