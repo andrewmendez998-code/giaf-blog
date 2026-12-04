@@ -15,7 +15,7 @@ export const metodologiaSlides: Slide[] = [
 
 const C = '/noticias/citas-referencias';
 export const citasSlides: Slide[] = [
-  { src: `${C}/01-portada.webp`, alt: 'Regina Parra sostiene una tablet que proyecta un holograma con el título Citas y Referencias', title: 'Citar bien es de científicos', text: 'Regina Parra impartió la capacitación de citas y referencias de la coordinación académica: por qué citar, cómo hacerlo y qué estilo usar.' },
+  { src: `${C}/01-portada.webp`, alt: 'Regina Parra lee un holograma con el título Citas y Referencias que proyecta su tablet', title: 'Citar bien es de científicos', text: 'Regina Parra impartió la capacitación de citas y referencias de la coordinación académica: por qué citar, cómo hacerlo y qué estilo usar.' },
   { src: `${C}/02-tipos-de-cita.webp`, alt: 'Cita textual contra paráfrasis', title: 'Dos formas de usar la voz de otro', text: 'La cita textual copia palabras exactas entre comillas; la paráfrasis explica la idea con tus palabras. En ambas, toda cita lleva su referencia al final.' },
   { src: `${C}/03-apa-vancouver.webp`, alt: 'Comparación entre los estilos APA 7 y Vancouver', title: 'APA 7 vs. Vancouver', text: 'APA usa autor y año con lista alfabética; Vancouver numera las citas en orden de aparición. Elige uno y sé consistente.' },
   { src: `${C}/04-prisma.webp`, alt: 'Los cuatro filtros del diagrama PRISMA 2020', title: 'El filtro PRISMA 2020', text: 'Identificación, cribado, elegibilidad e inclusión: las cuatro etapas para reportar una revisión sistemática con transparencia.' },
