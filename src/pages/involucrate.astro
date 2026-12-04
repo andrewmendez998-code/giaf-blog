@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import RegistroForm from '../components/RegistroForm.astro';
 const opciones = [
   { t: 'Estudiante colaborador', d: 'Súmate a un proyecto activo y aprende a investigar haciéndolo. Ideal si vas en semestres intermedios o avanzados.' },
   { t: 'Tesis e investigación', d: 'Desarrolla tu tesis dentro del GIAF, con el acompañamiento del grupo y de nuestros asesores.' },
@@ -32,10 +33,12 @@ const cuerpo = encodeURIComponent('Hola, GIAF:\n\nNombre:\nCarrera y semestre:\n
       </div>
 
       <ol class="steps reveal">
-        <li><b>Escríbenos</b><span>Tu nombre, carrera, semestre y qué te interesa.</span></li>
+        <li><b>Regístrate</b><span>Llena el formulario de abajo o escríbenos qué te interesa.</span></li>
         <li><b>Platicamos</b><span>Te contamos cómo trabajamos y en qué proyecto encajas.</span></li>
         <li><b>Empiezas</b><span>Entras a las capacitaciones y a tu primer proyecto.</span></li>
       </ol>
+
+      <div class="reveal" style="margin-top:4rem;"><RegistroForm /></div>
 
       <div class="cta-banner reveal r-scale" style="margin-top:4rem;">
         <p class="section-label">Contacto directo</p>

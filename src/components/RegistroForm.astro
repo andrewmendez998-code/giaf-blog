@@ -1,0 +1,93 @@
+---
+import { REGISTRO_URL } from '../data/config';
+---
+<form class="reg" id="registro" data-endpoint={REGISTRO_URL} novalidate>
+  <div class="reg-head">
+    <p class="section-label">Registro</p>
+    <h2 class="reg-title">Recibe cada <em>novedad</em> del GIAF</h2>
+    <p class="reg-sub">Déjanos tus datos y te avisamos por correo cada vez que publiquemos algo nuevo: capacitaciones, proyectos y convocatorias.</p>
+  </div>
+
+  <div class="reg-grid">
+    <label class="f f-wide">
+      <span>Nombre completo</span>
+      <input name="nombre" type="text" autocomplete="name" required minlength="5" maxlength="120" placeholder="Nombre y apellidos" />
+    </label>
+    <label class="f">
+      <span>Correo</span>
+      <input name="correo" type="email" autocomplete="email" required maxlength="120" placeholder="tu@correo.com" />
+    </label>
+    <label class="f">
+      <span>Celular</span>
+      <input name="celular" type="tel" autocomplete="tel" inputmode="tel" required pattern="[0-9 +()\-]{10,20}" placeholder="81 1234 5678" />
+    </label>
+    <label class="f">
+      <span>Matrícula</span>
+      <input name="matricula" type="text" inputmode="numeric" required pattern="[0-9]{5,10}" maxlength="10" placeholder="Ej. 2012345" />
+    </label>
+    <label class="f">
+      <span>Facultad</span>
+      <select name="facultad">
+        <option>FOD</option><option>Medicina</option><option>Otra</option>
+      </select>
+    </label>
+    <!-- campo trampa contra bots: las personas no lo ven -->
+    <input class="hp" name="sitio" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" />
+    <label class="consent f-wide">
+      <input name="consent" type="checkbox" required />
+      <span>Acepto que el GIAF guarde estos datos solo para enviarme avisos del grupo. Puedo darme de baja cuando quiera respondiendo "BAJA" a cualquier correo.</span>
+    </label>
+  </div>
+
+  <div class="reg-foot">
+    <button class="btn-primary" type="submit">Registrarme <span class="btn-arrow">→</span></button>
+    <p class="reg-msg" role="status" aria-live="polite"></p>
+  </div>
+</form>
+
+<script>
+  const form = document.getElementById('registro') as HTMLFormElement | null;
+  if (form) {
+    const msg = form.querySelector('.reg-msg') as HTMLElement;
+    const btn = form.querySelector('button') as HTMLButtonElement;
+    const say = (t: string, ok = false) => { msg.textContent = t; msg.dataset.ok = String(ok); };
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!form.checkValidity()) { form.reportValidity(); say('Revisa los campos marcados.'); return; }
+      const url = form.dataset.endpoint;
+      if (!url) { say('El registro se activa muy pronto. Mientras, escríbenos a Instagram @giaf.uanl.'); return; }
+      const data = new FormData(form);
+      if (data.get('sitio')) return; // bot
+      btn.disabled = true; say('Enviando…');
+      try {
+        // POST en el cuerpo (nunca en la URL). Apps Script no expone CORS, por eso no-cors.
+        await fetch(url, { method: 'POST', mode: 'no-cors', body: new URLSearchParams(data as any) });
+        form.reset(); say('¡Listo! Revisa tu correo: te mandamos la bienvenida.', true);
+      } catch {
+        say('No se pudo enviar. Revisa tu conexión e inténtalo de nuevo.');
+      } finally { btn.disabled = false; }
+    });
+  }
+</script>
+
+<style>
+.reg { background: #fff; border: 1px solid var(--border-lt); border-radius: 24px; padding: clamp(1.5rem, 4vw, 2.75rem); box-shadow: 0 30px 60px -40px rgba(12,31,63,.45); scroll-margin-top: 6rem; }
+.reg-title { font-family: var(--serif); font-size: clamp(1.8rem, 4vw, 2.6rem); color: var(--navy); line-height: 1.1; font-weight: 600; }
+.reg-title em { color: var(--blue); }
+.reg-sub { color: var(--muted); margin-top: .6rem; max-width: 560px; }
+.reg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 1.25rem; margin-top: 1.75rem; }
+.f { display: flex; flex-direction: column; gap: .4rem; }
+.f-wide { grid-column: 1 / -1; }
+.f span { font-family: var(--mono); font-size: .66rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.f input, .f select { font: inherit; font-size: 16px; padding: .8rem 1rem; border: 1.5px solid var(--border-lt); border-radius: 12px; background: #f8faff; color: var(--navy); transition: border-color .2s, box-shadow .2s, background .2s; }
+.f input:focus, .f select:focus { outline: none; border-color: var(--blue); background: #fff; box-shadow: 0 0 0 4px rgba(26,79,160,.12); }
+.f input:user-invalid { border-color: #d9534f; }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.consent { display: flex; gap: .7rem; align-items: flex-start; font-size: .85rem; color: var(--muted); line-height: 1.55; cursor: pointer; }
+.consent input { margin-top: .25rem; width: 1.1rem; height: 1.1rem; accent-color: var(--blue); flex: none; }
+.reg-foot { display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; margin-top: 1.5rem; }
+.reg-foot button:disabled { opacity: .6; cursor: progress; }
+.reg-msg { font-size: .9rem; color: #b5413d; }
+.reg-msg[data-ok="true"] { color: #2f9e5b; font-weight: 600; }
+@media (max-width: 640px) { .reg-grid { grid-template-columns: 1fr; } .reg-foot button { width: 100%; } }
+</style>
