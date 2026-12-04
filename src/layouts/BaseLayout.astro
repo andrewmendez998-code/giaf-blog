@@ -7,6 +7,7 @@ const {
   image = '/equipo.jpg',
 } = Astro.props;
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
 const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
 const links = [
   { href: '/', label: 'Inicio' },
@@ -24,7 +25,11 @@ const igPath = 'M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
   <meta name="description" content={description}/>
   <meta name="theme-color" content="#ffffff"/>
+  <link rel="canonical" href={canonical}/>
   <meta property="og:type" content="website"/>
+  <meta property="og:url" content={canonical}/>
+  <meta property="og:site_name" content="GIAF · UANL"/>
+  <meta property="og:locale" content="es_MX"/>
   <meta property="og:title" content={title}/>
   <meta property="og:description" content={description}/>
   <meta property="og:image" content={new URL(image, Astro.site ?? Astro.url).href}/>
@@ -35,6 +40,14 @@ const igPath = 'M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
   <script is:inline>document.documentElement.classList.add('js');</script>
+  <script type="application/ld+json" set:html={JSON.stringify({
+    '@context': 'https://schema.org', '@type': 'ResearchOrganization', name: 'GIAF · Grupo de Investigación en Anatomía Funcional',
+    alternateName: 'GIAF UANL', url: Astro.site?.href, logo: new URL('/logo-blue.png', Astro.site ?? Astro.url).href,
+    description: 'Grupo estudiantil de investigación en anatomía funcional de la Facultad de Organización Deportiva y la Facultad de Medicina de la UANL.',
+    sameAs: ['https://instagram.com/giaf.uanl'],
+    parentOrganization: { '@type': 'CollegeOrUniversity', name: 'Universidad Autónoma de Nuevo León', url: 'https://www.uanl.mx/' },
+    address: { '@type': 'PostalAddress', addressLocality: 'San Nicolás de los Garza', addressRegion: 'Nuevo León', addressCountry: 'MX' },
+  })}/>
   <slot name="head"/>
 </head>
 <body>

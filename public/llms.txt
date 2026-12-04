@@ -1,0 +1,27 @@
+# GIAF · Grupo de Investigación en Anatomía Funcional (UANL)
+
+> Grupo estudiantil de investigación de la Universidad Autónoma de Nuevo León (UANL), formado por estudiantes de la Facultad de Organización Deportiva (FOD) y de la Facultad de Medicina. Investiga anatomía funcional, fisioterapia clínica y movimiento humano, imparte capacitaciones de metodología de la investigación y hace divulgación científica. Ubicado en San Nicolás de los Garza, Nuevo León, México.
+
+## Páginas principales
+
+- [Inicio](https://giaf-blog.vercel.app/): quiénes somos, proyectos activos, noticias y equipo.
+- [Proyectos](https://giaf-blog.vercel.app/articulos): proyectos de investigación en curso.
+- [Noticias](https://giaf-blog.vercel.app/noticias): capacitaciones y novedades del grupo.
+- [Conócenos](https://giaf-blog.vercel.app/conocenos): equipo y asesores.
+- [Únete al GIAF](https://giaf-blog.vercel.app/involucrate): cómo participar (estudiantes de FOD y Medicina UANL, sin experiencia previa).
+- [Buscador científico](https://giaf-blog.vercel.app/buscador): herramienta gratuita para buscar artículos en PubMed, Europe PMC y OpenAlex, con resumen, PDF de acceso abierto y citas APA 7 / Vancouver.
+
+## Proyectos de investigación (en proceso)
+
+- [Analgesia por punción seca en patologías agudas y crónicas](https://giaf-blog.vercel.app/articulos/puncion-seca-analgesia): efecto analgésico de la punción seca y sus mecanismos neurofisiológicos.
+- [Agentes físicos y tratamiento pasivo vs. ejercicio terapéutico](https://giaf-blog.vercel.app/articulos/agentes-fisicos-ejercicio): revisión sistemática en rehabilitación musculoesquelética.
+- [Postura cervical y compresión neurovascular en esports](https://giaf-blog.vercel.app/articulos/postura-cervical-esports): relación anatómica entre la postura cervical de jugadores competitivos y la compresión neurovascular.
+
+## Capacitaciones
+
+- [Citas y referencias](https://giaf-blog.vercel.app/noticias/citas-referencias): por qué citar, cita textual vs. paráfrasis, APA vs. Vancouver, PRISMA.
+- [Metodología de la investigación](https://giaf-blog.vercel.app/noticias/capacitacion-metodologia-investigacion).
+
+## Contacto
+
+- Instagram: https://instagram.com/giaf.uanl

@@ -1,0 +1,138 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { proyectos } from '../../data/proyectos';
+
+export function getStaticPaths() {
+  return proyectos.map((p, i) => ({ params: { id: p.id }, props: { p, i } }));
+}
+const { p, i } = Astro.props;
+const otros = proyectos.filter((x) => x.id !== p.id);
+const buscar = `/buscador?q=${encodeURIComponent(p.busqueda)}&tr=0&sort=cit`;
+const ld = {
+  '@context': 'https://schema.org', '@type': 'ResearchProject', name: p.titulo, description: p.descripcion,
+  keywords: p.tags.join(', '), url: new URL(`/articulos/${p.id}`, Astro.site).href,
+  parentOrganization: { '@type': 'Organization', name: 'GIAF · Grupo de Investigación en Anatomía Funcional', parentOrganization: { '@type': 'CollegeOrUniversity', name: 'Universidad Autónoma de Nuevo León' } },
+};
+---
+<BaseLayout title={`${p.tituloCorto} · Proyecto GIAF`} description={p.resumen}>
+  <script type="application/ld+json" set:html={JSON.stringify(ld)} slot="head" />
+
+  <section class="page-hero pj-hero">
+    <div class="section-inner">
+      <a href="/articulos" class="pj-back reveal">← Todos los proyectos</a>
+      <div class="pj-meta reveal">
+        <span class="pj-n">{String(i + 1).padStart(2, '0')}</span>
+        <span class="news-cat">{p.categoria}</span>
+        <span class="status-pill">{p.estado}</span>
+      </div>
+      <h1 class="pj-title reveal" style="--d:.05s">{p.titulo}</h1>
+      <p class="section-desc reveal" style="--d:.12s">{p.resumen}</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-inner pj-grid">
+      <div class="pj-body reveal">
+        <p class="section-label">El proyecto</p>
+        <p class="pj-desc">{p.descripcion}</p>
+        <div class="linea-tags">{p.tags.map((t) => <span class="linea-tag">{t}</span>)}</div>
+
+        <div class="pj-ev">
+          <div class="pj-ev-head">
+            <div>
+              <p class="section-label">Evidencia relacionada</p>
+              <h2 class="pj-h2">Lo más citado sobre el <em>tema</em></h2>
+            </div>
+            <a href={buscar} class="link-all">Abrir en el buscador <span class="btn-arrow">→</span></a>
+          </div>
+          <ol id="pj-list" class="pj-list" data-q={p.busqueda}>
+            <li class="pj-skel"></li><li class="pj-skel"></li><li class="pj-skel"></li>
+          </ol>
+          <p class="pj-src">Revisiones y meta-análisis más citados, en vivo desde Europe PMC. No son resultados del GIAF.</p>
+        </div>
+      </div>
+
+      <aside class="pj-side reveal r-scale">
+        <div class="pj-card">
+          <p class="section-label">¿Te interesa?</p>
+          <h2 class="pj-h3">Súmate a este proyecto</h2>
+          <p>Buscamos estudiantes de FOD y Medicina con ganas de investigar. No necesitas experiencia.</p>
+          <a href="/involucrate#registro" class="btn-primary">Quiero participar <span class="btn-arrow">→</span></a>
+        </div>
+        <div class="pj-others">
+          <p class="section-label">Otros proyectos</p>
+          {otros.map((o) => <a href={`/articulos/${o.id}`}><span class="news-cat">{o.categoria}</span>{o.tituloCorto}</a>)}
+        </div>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+.pj-back { display: inline-block; font-size: .85rem; font-weight: 600; color: var(--blue); text-decoration: none; margin-bottom: 1.5rem; }
+.pj-back:hover { text-decoration: underline; }
+.pj-meta { display: flex; gap: .9rem; align-items: center; flex-wrap: wrap; margin-bottom: 1rem; }
+.pj-meta .news-cat { margin: 0; }
+.pj-meta .status-pill { margin-left: 0; }
+.pj-n { font-family: var(--serif); font-size: 2.4rem; font-weight: 700; line-height: 1; color: var(--blue-lt); }
+.pj-title { font-family: var(--serif); font-weight: 600; color: var(--navy); font-size: clamp(2rem, 4.4vw, 3.4rem); line-height: 1.08; max-width: 22ch; text-wrap: balance; margin-bottom: 1rem; }
+.pj-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 3rem; align-items: start; }
+.pj-desc { font-size: 1.08rem; line-height: 1.85; color: var(--text); margin: .6rem 0 1.4rem; max-width: 65ch; }
+.pj-ev { margin-top: 3.5rem; }
+.pj-ev-head { display: flex; justify-content: space-between; align-items: end; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.2rem; }
+.pj-h2 { font-family: var(--serif); font-size: clamp(1.6rem, 3vw, 2.2rem); color: var(--navy); font-weight: 600; }
+.pj-h2 em { color: var(--blue); }
+.pj-list { list-style: none; display: grid; gap: .8rem; counter-reset: ev; }
+.pj-list li { counter-increment: ev; position: relative; background: #fff; border: 1px solid var(--border-lt); border-radius: 14px; padding: 1.1rem 1.2rem 1.1rem 3.4rem; transition: border-color .25s, box-shadow .25s; }
+.pj-list li:not(.pj-skel):hover { border-color: var(--border); box-shadow: var(--shadow-sm); }
+.pj-list li::before { content: counter(ev, decimal-leading-zero); position: absolute; left: 1.15rem; top: 1.15rem; font-family: var(--mono); font-size: .75rem; color: var(--blue); }
+.pj-list .pj-skel { height: 92px; background: linear-gradient(90deg, #eef2fa 25%, #f7f9fd 50%, #eef2fa 75%) 0 0 / 200% 100%; animation: pjSk 1.2s linear infinite; border: 0; }
+.pj-list .pj-skel::before { content: none; }
+@keyframes pjSk { to { background-position: -200% 0; } }
+:global(.pj-list a) { font-family: var(--serif); font-size: 1.15rem; font-weight: 600; color: var(--navy); text-decoration: none; line-height: 1.3; }
+:global(.pj-list a:hover) { color: var(--blue); }
+:global(.pj-list small) { display: block; margin-top: .35rem; font-size: .8rem; color: var(--muted); }
+:global(.pj-list .pj-pdf) { font-family: var(--sans); font-size: .78rem; color: var(--blue); margin-left: .4rem; }
+.pj-src { margin-top: .9rem; font-size: .78rem; color: var(--muted); }
+.pj-side { position: sticky; top: calc(var(--nav-h) + 24px); display: grid; gap: 1.2rem; }
+.pj-card { border-radius: 20px; padding: 1.8rem; color: #fff; background: radial-gradient(120% 120% at 100% 0%, #1e4f9e 0%, #0f2b57 55%, var(--navy) 100%); box-shadow: var(--shadow-md); }
+.pj-card .section-label { color: #9cc0ff; }
+.pj-h3 { font-family: var(--serif); font-size: 1.7rem; line-height: 1.1; margin: .4rem 0 .6rem; }
+.pj-card p:not(.section-label) { font-size: .9rem; color: rgba(255,255,255,.78); line-height: 1.6; margin-bottom: 1.2rem; }
+.pj-card .btn-primary { background: #fff; color: var(--navy); width: 100%; justify-content: center; }
+.pj-others { display: grid; gap: .6rem; }
+.pj-others a { display: block; padding: 1rem 1.1rem; border: 1px solid var(--border-lt); border-radius: 14px; background: #fff; text-decoration: none; font-family: var(--serif); font-size: 1.1rem; font-weight: 600; color: var(--navy); line-height: 1.25; transition: border-color .25s, transform .25s var(--ease-out); }
+.pj-others a:hover { border-color: var(--blue-lt); transform: translateX(3px); }
+.pj-others .news-cat { display: block; margin: 0 0 .25rem; }
+@media (max-width: 900px) { .pj-grid { grid-template-columns: 1fr; } .pj-side { position: static; } }
+</style>
+
+<script>
+const list = document.getElementById('pj-list') as HTMLOListElement;
+const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
+const strip = (s: string) => { const t = document.createElement('textarea'); t.innerHTML = String(s || '').replace(/<[^>]+>/g, ''); return t.value; };
+type Row = { t: string; j: string; y: string; c: number; url: string; pdf?: string };
+const row = (r: Row) => `<li><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.t)}</a><small>${esc(r.j)} · ${esc(r.y)} · citado ${r.c.toLocaleString('es-MX')} veces${r.pdf ? ` · <a class="pj-pdf" href="${esc(r.pdf)}" target="_blank" rel="noopener">PDF gratis</a>` : ''}</small></li>`;
+async function get(url: string) {
+  const c = new AbortController(); const t = setTimeout(() => c.abort(), 10000);
+  try { const r = await fetch(url, { signal: c.signal }); if (!r.ok) throw 0; return await r.json(); } finally { clearTimeout(t); }
+}
+async function load() {
+  const q = list.dataset.q!;
+  try {
+    const query = `(${q}) AND (PUB_TYPE:"review" OR TITLE:"systematic review" OR TITLE:"meta-analysis")`;
+    const d = await get(`https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=${encodeURIComponent(query)}&format=json&resultType=lite&pageSize=5&sort=CITED%20desc`);
+    const rows: Row[] = (d.resultList?.result || []).map((r: any) => ({ t: strip(r.title), j: r.journalTitle || '', y: r.pubYear, c: r.citedByCount || 0,
+      url: r.pmid ? `https://pubmed.ncbi.nlm.nih.gov/${r.pmid}/` : r.doi ? `https://doi.org/${r.doi}` : `https://europepmc.org/article/${r.source}/${r.id}`,
+      pdf: r.pmcid && r.isOpenAccess === 'Y' ? `https://europepmc.org/articles/${r.pmcid}?pdf=render` : undefined }));
+    if (!rows.length) throw 0;
+    list.innerHTML = rows.map(row).join('');
+  } catch {
+    try {
+      const d = await get(`https://api.openalex.org/works?search=${encodeURIComponent(q.replace(/\b[A-Z_]+:|[()\"]|\b(AND|OR)\b/g, ' '))}&filter=type:review&sort=cited_by_count:desc&per-page=5&select=display_name,doi,publication_year,cited_by_count,primary_location,best_oa_location,id`);
+      list.innerHTML = (d.results || []).map((w: any) => row({ t: strip(w.display_name), j: w.primary_location?.source?.display_name || '', y: w.publication_year, c: w.cited_by_count || 0, url: w.doi || w.id, pdf: w.best_oa_location?.pdf_url || undefined })).join('') || '<li>Sin resultados por ahora.</li>';
+    } catch { list.innerHTML = '<li>No pudimos cargar la evidencia ahora. Ábrela en el buscador.</li>'; }
+  }
+}
+new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); load(); } }, { rootMargin: '300px' }).observe(list);
+</script>

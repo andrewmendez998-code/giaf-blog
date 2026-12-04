@@ -124,7 +124,7 @@ const valores = ['Respeto', 'Ética profesional', 'Trabajo en equipo', 'Discipli
     </div>
     <div class="proj-grid stagger">
       {proyectos.map((p, i) => (
-        <a href={`/articulos#${p.id}`} class="linea-card proj-card">
+        <a href={`/articulos/${p.id}`} class="linea-card proj-card">
           <div class="proj-top">
             <span class="linea-num">{String(i + 1).padStart(2, '0')}</span>
             <span class="status-pill">{p.estado}</span>
@@ -183,7 +183,7 @@ const valores = ['Respeto', 'Ética profesional', 'Trabajo en equipo', 'Discipli
       <a href="/conocenos" class="link-all reveal">Conocer al equipo <span class="btn-arrow">→</span></a>
     </div>
     <figure class="team-photo-wrap reveal r-clip">
-      <img src="/equipo.jpg" alt="Foto grupal del equipo fundador del GIAF en el campus de la UANL, 2026" class="team-photo" loading="lazy"/>
+      <img src="/equipo.webp" width="1200" height="900" alt="Foto grupal del equipo fundador del GIAF en el campus de la UANL, 2026" class="team-photo" loading="lazy"/>
       <figcaption>Equipo fundador · Campus UANL · 2026</figcaption>
     </figure>
     <div class="coord-scroll stagger" tabindex="0" aria-label="Coordinaciones del GIAF">
