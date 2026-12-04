@@ -24,7 +24,7 @@ export const citasSlides: Slide[] = [
 
 export interface Noticia {
   slug: string; cat: string; titulo: string; fecha: string; resumen: string;
-  imgs?: string[]; emoji?: string; link?: string; pronto?: boolean;
+  imgs?: string[]; emoji?: string; link?: string; cta?: string; pronto?: boolean;
 }
 
 export const noticias: Noticia[] = [
@@ -57,10 +57,11 @@ export const noticias: Noticia[] = [
   {
     slug: 'buscador-articulos',
     emoji: '🔍',
-    cat: 'En desarrollo',
-    titulo: 'Buscador de artículos científicos integrado',
-    fecha: 'Próximamente',
-    resumen: 'Estamos construyendo un buscador de literatura científica con filtros por área, tipo de estudio y año de publicación.',
-    pronto: true,
+    cat: 'Herramienta',
+    titulo: 'Ya está aquí: buscador científico GIAF',
+    fecha: 'Diciembre 2026',
+    resumen: 'Busca en PubMed, Europe PMC y OpenAlex: lo esencial de cada estudio, PDF gratis cuando existe, citas APA/Vancouver y exportación a Zotero.',
+    link: '/buscador',
+    cta: 'Abrir buscador →',
   },
 ];

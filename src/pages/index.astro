@@ -156,6 +156,22 @@ const valores = ['Respeto', 'Ética profesional', 'Trabajo en equipo', 'Discipli
   </div>
 </section>
 
+<!-- ══ BUSCADOR ══ -->
+<section class="bx-teaser">
+  <div class="section-inner bx-t-in reveal r-scale">
+    <div>
+      <p class="bx-t-k">Nueva herramienta</p>
+      <h2 class="bx-t-h">Buscador <em>científico</em> GIAF</h2>
+      <p class="bx-t-p">PubMed, Europe PMC y OpenAlex en un solo lugar. Lo esencial de cada estudio, PDF gratis y citas APA o Vancouver en un clic.</p>
+    </div>
+    <form action="/buscador" method="get" class="bx-t-form" role="search">
+      <label for="bx-t-q" class="sr-only">Buscar artículos científicos</label>
+      <input id="bx-t-q" name="q" type="search" placeholder="Ej. tendinopatía rotuliana ejercicio" required/>
+      <button type="submit">Buscar →</button>
+    </form>
+  </div>
+</section>
+
 <!-- ══ EQUIPO ══ -->
 <section id="equipo" class="section-light">
   <div class="section-inner">
@@ -415,3 +431,22 @@ document.querySelectorAll<HTMLButtonElement>('.mv-expand').forEach((btn) => {
   });
 });
 </script>
+
+<style>
+.bx-teaser { padding: 0 0 5rem; }
+.bx-t-in { display: grid; grid-template-columns: 1.1fr 1fr; gap: 2.5rem; align-items: center; color: #fff; border-radius: 24px; padding: 3rem;
+  background: radial-gradient(120% 120% at 100% 0%, #1e4f9e 0%, #0f2b57 50%, var(--navy) 100%); box-shadow: var(--shadow-lg); position: relative; overflow: hidden; }
+.bx-t-in::before { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .5;
+  background-image: linear-gradient(rgba(156,192,255,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(156,192,255,.08) 1px, transparent 1px); background-size: 40px 40px; }
+.bx-t-in > * { position: relative; }
+.bx-t-k { font-family: var(--mono); font-size: .7rem; letter-spacing: .16em; text-transform: uppercase; color: #9cc0ff; }
+.bx-t-h { font-family: var(--serif); font-size: clamp(2rem, 4vw, 2.9rem); line-height: 1.05; margin: .5rem 0 .8rem; }
+.bx-t-h em { color: #9cc0ff; }
+.bx-t-p { color: rgba(255,255,255,.75); line-height: 1.6; }
+.bx-t-form { display: flex; gap: .4rem; background: #fff; border-radius: 14px; padding: .4rem; box-shadow: 0 0 60px -10px rgba(120,170,255,.5); }
+.bx-t-form input { flex: 1; min-width: 0; border: 0; outline: 0; font: 500 1rem var(--sans); padding: .75rem .8rem; color: var(--text); background: transparent; }
+.bx-t-form button { border: 0; background: var(--blue); color: #fff; font: 600 .92rem var(--sans); padding: .75rem 1.2rem; border-radius: 10px; cursor: pointer; }
+.bx-t-form button:hover { background: var(--blue-lt); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (max-width: 800px) { .bx-t-in { grid-template-columns: 1fr; padding: 2rem 1.4rem; gap: 1.5rem; } }
+</style>

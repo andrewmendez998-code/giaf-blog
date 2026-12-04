@@ -29,7 +29,7 @@ import { noticias } from '../../data/noticias';
               <div class="news-foot">
                 <span class="news-date">{n.fecha}</span>
                 {n.link
-                  ? <a href={n.link} class="news-read">Leer noticia →</a>
+                  ? <a href={n.link} class="news-read">{n.cta ?? 'Leer noticia →'}</a>
                   : n.pronto
                     ? <span class="news-pronto">Pronto</span>
                     : <a href="https://instagram.com/giaf.uanl" target="_blank" rel="noopener" class="news-read">Ver en Instagram →</a>}

@@ -1,0 +1,702 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+const chips = [
+  { f: 'sr', t: 'Revisiones sistemáticas' },
+  { f: 'ma', t: 'Meta-análisis' },
+  { f: 'rct', t: 'Ensayos clínicos' },
+  { f: 'rev', t: 'Revisiones' },
+  { f: 'oa', t: 'Solo con PDF gratis' },
+  { f: '5y', t: 'Últimos 5 años' },
+  { f: 'es', t: 'En español' },
+];
+const sugerencias = [
+  'punción seca dolor miofascial',
+  'ligamento cruzado anterior rehabilitación',
+  'tendinopatía rotuliana ejercicio',
+  'lumbalgia crónica terapia manual',
+  'esguince de tobillo propiocepción',
+  'manguito rotador fuerza',
+];
+---
+<BaseLayout title="Buscador científico · GIAF" description="Busca artículos científicos en PubMed, Europe PMC y OpenAlex: resúmenes, lo esencial de cada estudio, PDF gratis y citas APA o Vancouver en un clic.">
+
+  <section class="bx-hero">
+    <div class="bx-grid-bg" aria-hidden="true"></div>
+    <div class="section-inner bx-hero-in">
+      <p class="bx-kicker">Herramienta GIAF · gratis para todos</p>
+      <h1 class="bx-h1">Buscador <em>científico</em></h1>
+      <p class="bx-lead">Más de 250 millones de artículos de PubMed, PMC y OpenAlex. Lee lo esencial de cada estudio, descarga el PDF y cita en APA o Vancouver en un clic.</p>
+
+      <form id="bx-form" class="bx-search" role="search" autocomplete="off">
+        <svg class="bx-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+        <label for="bx-q" class="sr-only">Buscar artículos</label>
+        <input id="bx-q" name="q" type="search" placeholder="Ej. punción seca dolor miofascial" enterkeyhint="search"/>
+        <kbd class="bx-kbd" aria-hidden="true">/</kbd>
+        <button type="submit" class="bx-go">Buscar</button>
+      </form>
+
+      <div class="bx-row">
+        <div class="bx-seg" role="group" aria-label="Fuente">
+          <button type="button" data-src="epmc" aria-pressed="true">PubMed · Europe PMC</button>
+          <button type="button" data-src="oa" aria-pressed="false">OpenAlex</button>
+        </div>
+        <button type="button" id="bx-pico-t" class="bx-ghost" aria-expanded="false" aria-controls="bx-pico">Constructor PICO</button>
+        <button type="button" id="bx-saved-t" class="bx-ghost">★ Guardados <span id="bx-saved-n" class="bx-count">0</span></button>
+      </div>
+
+      <div id="bx-pico" class="bx-pico" hidden>
+        <label><b>P</b><span>Paciente / problema</span><input data-pico placeholder="adultos con lumbalgia crónica"/></label>
+        <label><b>I</b><span>Intervención</span><input data-pico placeholder="terapia manual"/></label>
+        <label><b>C</b><span>Comparación (opcional)</span><input data-pico placeholder="ejercicio"/></label>
+        <label><b>O</b><span>Resultado</span><input data-pico placeholder="dolor"/></label>
+        <button type="button" id="bx-pico-go" class="bx-go">Buscar con PICO</button>
+      </div>
+
+      <div class="bx-chips" role="group" aria-label="Filtros">
+        {chips.map((c) => <button type="button" class="bx-chip" data-f={c.f} aria-pressed="false">{c.t}</button>)}
+        <span class="bx-years">
+          <input id="bx-y0" type="number" inputmode="numeric" min="1900" max="2100" placeholder="Desde" aria-label="Año desde"/>
+          <span>–</span>
+          <input id="bx-y1" type="number" inputmode="numeric" min="1900" max="2100" placeholder="Hasta" aria-label="Año hasta"/>
+        </span>
+      </div>
+      <label class="bx-tr"><input type="checkbox" id="bx-tr" checked/> Traducir términos al inglés (encuentras muchos más estudios)</label>
+    </div>
+  </section>
+
+  <section class="bx-main">
+    <div class="section-inner">
+      <div id="bx-status" class="bx-status" aria-live="polite"></div>
+      <div id="bx-results" class="bx-results"></div>
+      <div class="bx-more-wrap"><button type="button" id="bx-more" class="bx-more" hidden>Cargar más resultados</button></div>
+
+      <div id="bx-empty" class="bx-empty">
+        <p class="bx-mini">Prueba con</p>
+        <div class="bx-sugs">
+          {sugerencias.map((s) => <button type="button" class="bx-sug" data-q={s}>{s}</button>)}
+        </div>
+
+        <div class="bx-feats">
+          <div><span class="bx-fnum">01</span><h3>Lo esencial primero</h3><p>Cada resultado muestra la conclusión del estudio y su dato clave, sin abrir el artículo.</p></div>
+          <div><span class="bx-fnum">02</span><h3>PDF cuando es gratis</h3><p>Si el artículo es de acceso abierto lo descargas directo. Si no, te llevamos a Google Scholar.</p></div>
+          <div><span class="bx-fnum">03</span><h3>Cita y exporta</h3><p>APA 7 o Vancouver al portapapeles, y RIS / BibTeX para Zotero o Mendeley.</p></div>
+        </div>
+
+        <details class="bx-tips">
+          <summary>Tips para buscar como investigador</summary>
+          <ul>
+            <li><b>"comillas"</b> buscan la frase exacta: <code>"dry needling"</code></li>
+            <li><b>OR</b> suma sinónimos: <code>(tendinopathy OR tendinitis) patellar</code></li>
+            <li><b>NOT</b> descarta: <code>low back pain NOT pregnancy</code></li>
+            <li><b>*</b> trunca palabras: <code>rehabilit*</code> encuentra rehabilitation, rehabilitative…</li>
+            <li>Empieza por <b>revisiones sistemáticas y meta-análisis</b>: son la cima de la evidencia.</li>
+            <li>Usa el <b>constructor PICO</b> para armar tu pregunta clínica paso a paso.</li>
+          </ul>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <dialog id="bx-cite" class="bx-dlg">
+    <form method="dialog" class="bx-dlg-head"><h2>Citar artículo</h2><button class="bx-x" aria-label="Cerrar">×</button></form>
+    <div class="bx-tabs" role="tablist">
+      <button type="button" role="tab" data-fmt="apa" aria-selected="true">APA 7</button>
+      <button type="button" role="tab" data-fmt="van" aria-selected="false">Vancouver</button>
+    </div>
+    <p id="bx-cite-txt" class="bx-cite-txt"></p>
+    <div class="bx-dlg-actions">
+      <button type="button" id="bx-cite-copy" class="bx-go">Copiar cita</button>
+      <button type="button" id="bx-cite-ris" class="bx-ghost dark">RIS</button>
+      <button type="button" id="bx-cite-bib" class="bx-ghost dark">BibTeX</button>
+    </div>
+  </dialog>
+
+  <dialog id="bx-saved" class="bx-dlg bx-drawer">
+    <form method="dialog" class="bx-dlg-head"><h2>Guardados</h2><button class="bx-x" aria-label="Cerrar">×</button></form>
+    <p class="bx-mini">Se guardan en este navegador.</p>
+    <div id="bx-saved-list" class="bx-saved-list"></div>
+    <div class="bx-dlg-actions">
+      <button type="button" id="bx-exp-apa" class="bx-go">Copiar todas (APA)</button>
+      <button type="button" id="bx-exp-ris" class="bx-ghost dark">RIS</button>
+      <button type="button" id="bx-exp-bib" class="bx-ghost dark">BibTeX</button>
+      <button type="button" id="bx-exp-clr" class="bx-ghost dark danger">Vaciar</button>
+    </div>
+  </dialog>
+
+  <div id="bx-toast" class="bx-toast" role="status"></div>
+</BaseLayout>
+
+<style is:global>
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.bx-hero { position: relative; overflow: hidden; color: #fff; padding: calc(var(--nav-h) + 4.5rem) 0 3.5rem;
+  background: radial-gradient(120% 90% at 85% 0%, #1e4f9e 0%, #0f2b57 45%, var(--navy) 100%); }
+.bx-grid-bg { position: absolute; inset: 0; opacity: .5; pointer-events: none;
+  background-image: linear-gradient(rgba(156,192,255,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(156,192,255,.08) 1px, transparent 1px);
+  background-size: 44px 44px; mask-image: radial-gradient(80% 70% at 50% 30%, #000 30%, transparent 100%); }
+.bx-hero-in { position: relative; max-width: 920px; }
+.bx-kicker { font-family: var(--mono); font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; color: #9cc0ff; }
+.bx-h1 { font-family: var(--serif); font-weight: 600; font-size: clamp(2.6rem, 6vw, 4.4rem); line-height: 1; margin: .6rem 0 1rem; }
+.bx-h1 em { color: #9cc0ff; }
+.bx-lead { max-width: 640px; color: rgba(255,255,255,.78); font-size: 1.05rem; line-height: 1.6; }
+.bx-search { margin-top: 2rem; display: flex; align-items: center; gap: .5rem; background: #fff; border-radius: 14px; padding: .45rem .45rem .45rem 1rem;
+  box-shadow: 0 0 0 1px rgba(156,192,255,.4), 0 20px 50px -12px rgba(0,0,0,.45), 0 0 60px -10px rgba(120,170,255,.45); transition: box-shadow .25s var(--ease-out); }
+.bx-search:focus-within { box-shadow: 0 0 0 3px #9cc0ff, 0 20px 50px -12px rgba(0,0,0,.45), 0 0 80px -6px rgba(120,170,255,.6); }
+.bx-ico { width: 22px; height: 22px; flex: none; fill: none; stroke: var(--blue); stroke-width: 2.2; stroke-linecap: round; }
+#bx-q { flex: 1; min-width: 0; border: 0; outline: 0; font: 500 1.08rem var(--sans); color: var(--text); padding: .7rem .2rem; background: transparent; }
+#bx-q::-webkit-search-cancel-button { cursor: pointer; }
+.bx-kbd { font-family: var(--mono); font-size: .75rem; color: var(--muted); border: 1px solid var(--border); border-radius: 6px; padding: .1rem .45rem; }
+.bx-go { flex: none; border: 0; cursor: pointer; background: var(--blue); color: #fff; font: 600 .95rem var(--sans); padding: .8rem 1.4rem; border-radius: 10px; transition: background .2s, transform .15s; }
+.bx-go:hover { background: var(--blue-lt); }
+.bx-go:active { transform: scale(.97); }
+.bx-row { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-top: 1.1rem; }
+.bx-seg { display: inline-flex; background: rgba(255,255,255,.08); border: 1px solid rgba(156,192,255,.25); border-radius: 10px; padding: 3px; }
+.bx-seg button { border: 0; background: transparent; color: rgba(255,255,255,.75); font: 600 .82rem var(--sans); padding: .5rem .85rem; border-radius: 8px; cursor: pointer; }
+.bx-seg button[aria-pressed="true"] { background: #fff; color: var(--navy); }
+.bx-ghost { border: 1px solid rgba(156,192,255,.35); background: transparent; color: #fff; font: 600 .82rem var(--sans); padding: .55rem .9rem; border-radius: 10px; cursor: pointer; transition: background .2s; }
+.bx-ghost:hover { background: rgba(255,255,255,.1); }
+.bx-ghost.dark { color: var(--navy); border-color: var(--border); }
+.bx-ghost.dark:hover { background: var(--paper); }
+.bx-ghost.danger { color: #b42318; }
+.bx-count { display: inline-grid; place-items: center; min-width: 1.4rem; height: 1.4rem; border-radius: 99px; background: #9cc0ff; color: var(--navy); font-size: .72rem; margin-left: .2rem; }
+.bx-pico { display: grid; grid-template-columns: repeat(4, 1fr) auto; gap: .6rem; align-items: end; margin-top: 1rem; padding: 1rem; border-radius: 14px; background: rgba(255,255,255,.06); border: 1px solid rgba(156,192,255,.22); }
+.bx-pico[hidden] { display: none; }
+.bx-pico label { display: grid; gap: .25rem; font-size: .75rem; color: rgba(255,255,255,.7); }
+.bx-pico b { font-family: var(--serif); font-size: 1.5rem; line-height: 1; color: #9cc0ff; }
+.bx-pico input { border: 1px solid rgba(156,192,255,.3); background: rgba(255,255,255,.95); border-radius: 9px; padding: .6rem .7rem; font: .9rem var(--sans); color: var(--text); min-width: 0; }
+.bx-chips { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: 1.1rem; align-items: center; }
+.bx-chip { border: 1px solid rgba(156,192,255,.3); background: rgba(255,255,255,.04); color: rgba(255,255,255,.85); font: 500 .8rem var(--sans); padding: .45rem .8rem; border-radius: 99px; cursor: pointer; transition: all .18s var(--ease-out); }
+.bx-chip:hover { border-color: #9cc0ff; }
+.bx-chip[aria-pressed="true"] { background: #9cc0ff; color: var(--navy); border-color: #9cc0ff; }
+.bx-chip[aria-pressed="true"]::before { content: '✓ '; }
+.bx-years { display: inline-flex; align-items: center; gap: .3rem; color: rgba(255,255,255,.6); }
+.bx-years input { width: 5.2rem; border: 1px solid rgba(156,192,255,.3); background: rgba(255,255,255,.04); color: #fff; border-radius: 99px; padding: .42rem .7rem; font: .8rem var(--sans); }
+.bx-years input::placeholder { color: rgba(255,255,255,.5); }
+.bx-tr { display: inline-flex; gap: .5rem; align-items: center; margin-top: .9rem; font-size: .8rem; color: rgba(255,255,255,.65); cursor: pointer; }
+.bx-tr input { accent-color: #9cc0ff; }
+
+.bx-main { background: var(--offwhite); padding: 2.5rem 0 5rem; min-height: 50vh; }
+.bx-main .section-inner { max-width: 920px; }
+.bx-status { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; justify-content: space-between; margin-bottom: 1.2rem; font-size: .88rem; color: var(--muted); }
+.bx-status:empty { display: none; }
+.bx-status b { color: var(--navy); }
+.bx-status .bx-q-note { width: 100%; font-size: .8rem; }
+.bx-status .bx-q-note button { border: 0; background: none; color: var(--blue); text-decoration: underline; cursor: pointer; font: inherit; }
+.bx-status select { border: 1px solid var(--border); border-radius: 8px; padding: .4rem .6rem; font: .85rem var(--sans); background: #fff; color: var(--text); }
+.bx-results { display: grid; gap: 1rem; }
+.bx-card { background: #fff; border: 1px solid var(--border-lt); border-radius: var(--radius); padding: 1.4rem 1.5rem 1.1rem; box-shadow: var(--shadow-sm); transition: box-shadow .25s var(--ease-out), border-color .25s;
+  animation: bxIn .45s var(--ease-out) both; animation-delay: calc(var(--i, 0) * 40ms); }
+.bx-card:hover { box-shadow: var(--shadow-md); border-color: var(--border); }
+@keyframes bxIn { from { opacity: 0; transform: translateY(8px); } }
+.bx-top { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin-bottom: .6rem; }
+.bx-badge { font-family: var(--mono); font-size: .66rem; letter-spacing: .06em; text-transform: uppercase; padding: .22rem .55rem; border-radius: 6px; background: var(--paper); color: var(--blue-dim); }
+.bx-badge.t-hi { background: var(--navy); color: #fff; }
+.bx-badge.t-rct { background: var(--blue); color: #fff; }
+.bx-badge.t-oa { background: #e6f6ee; color: #146c43; }
+.bx-badge.t-pp { background: #fff4e0; color: #8a5300; }
+.bx-yr { margin-left: auto; font-family: var(--mono); font-size: .78rem; color: var(--muted); }
+.bx-title { font-family: var(--serif); font-size: 1.42rem; line-height: 1.22; font-weight: 600; color: var(--navy); }
+.bx-title a { color: inherit; text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .3s var(--ease-out); }
+.bx-title a:hover { background-size: 100% 1px; }
+.bx-title mark, .bx-ess mark { background: #dce8fb; color: inherit; border-radius: 3px; padding: 0 2px; }
+.bx-auth { margin-top: .45rem; font-size: .85rem; color: var(--muted); }
+.bx-auth i { color: var(--blue-dim); }
+.bx-ess { margin-top: .9rem; padding: .8rem 1rem; border-left: 3px solid var(--blue); background: linear-gradient(90deg, #f1f6ff, transparent); border-radius: 0 10px 10px 0; font-size: .93rem; line-height: 1.6; color: var(--text); }
+.bx-ess-l { display: block; font-family: var(--mono); font-size: .66rem; letter-spacing: .12em; text-transform: uppercase; color: var(--blue); margin-bottom: .25rem; }
+.bx-key { margin-top: .5rem; font-size: .86rem; color: var(--muted); }
+.bx-key b { color: var(--navy); font-weight: 600; }
+.bx-abs { margin-top: .7rem; }
+.bx-abs summary { cursor: pointer; font-size: .85rem; font-weight: 600; color: var(--blue); list-style: none; display: inline-flex; gap: .35rem; align-items: center; }
+.bx-abs summary::-webkit-details-marker { display: none; }
+.bx-abs summary::after { content: '▾'; transition: transform .2s; }
+.bx-abs[open] summary::after { transform: rotate(180deg); }
+.bx-abs-body { margin-top: .7rem; display: grid; gap: .7rem; font-size: .9rem; line-height: 1.65; color: #374151; }
+.bx-abs-body h4 { font-family: var(--mono); font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; color: var(--navy); margin-bottom: .15rem; }
+.bx-acts { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: 1rem; }
+.bx-btn { display: inline-flex; align-items: center; gap: .35rem; border: 1px solid var(--border); background: #fff; color: var(--navy); font: 600 .8rem var(--sans); padding: .5rem .8rem; border-radius: 9px; cursor: pointer; text-decoration: none; transition: all .18s; }
+.bx-btn:hover { border-color: var(--blue); color: var(--blue); }
+.bx-btn.pdf { background: var(--blue); border-color: var(--blue); color: #fff; }
+.bx-btn.pdf:hover { background: var(--blue-lt); color: #fff; }
+.bx-btn[aria-pressed="true"] { background: #fff7d6; border-color: #e7c55a; color: #7a5a00; }
+.bx-foot { margin-top: .9rem; padding-top: .7rem; border-top: 1px dashed var(--border-lt); display: flex; flex-wrap: wrap; gap: .3rem 1rem; font-family: var(--mono); font-size: .7rem; color: var(--muted); }
+.bx-foot a { color: var(--muted); }
+.bx-foot a:hover { color: var(--blue); }
+.bx-skel { height: 190px; border-radius: var(--radius); background: linear-gradient(90deg, #eef2fa 25%, #f7f9fd 50%, #eef2fa 75%) 0 0 / 200% 100%; animation: bxSk 1.2s linear infinite; }
+@keyframes bxSk { to { background-position: -200% 0; } }
+.bx-msg { text-align: center; padding: 3rem 1rem; color: var(--muted); }
+.bx-msg h3 { font-family: var(--serif); font-size: 1.6rem; color: var(--navy); margin-bottom: .4rem; }
+.bx-more-wrap { text-align: center; margin-top: 1.5rem; }
+.bx-more { border: 1px solid var(--blue); background: #fff; color: var(--blue); font: 600 .9rem var(--sans); padding: .8rem 1.6rem; border-radius: 10px; cursor: pointer; }
+.bx-more:hover { background: var(--blue); color: #fff; }
+.bx-more[hidden] { display: none; }
+.bx-empty[hidden] { display: none; }
+.bx-mini { font-family: var(--mono); font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.bx-sugs { display: flex; flex-wrap: wrap; gap: .5rem; margin: .7rem 0 2.5rem; }
+.bx-sug { border: 1px solid var(--border); background: #fff; color: var(--navy); font: 500 .88rem var(--sans); padding: .55rem .95rem; border-radius: 99px; cursor: pointer; transition: all .18s; }
+.bx-sug:hover { border-color: var(--blue); color: var(--blue); transform: translateY(-1px); }
+.bx-feats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+.bx-feats > div { background: #fff; border: 1px solid var(--border-lt); border-radius: var(--radius); padding: 1.3rem; }
+.bx-fnum { font-family: var(--mono); font-size: .72rem; color: var(--blue); }
+.bx-feats h3 { font-family: var(--serif); font-size: 1.3rem; color: var(--navy); margin: .3rem 0 .35rem; }
+.bx-feats p { font-size: .88rem; color: var(--muted); line-height: 1.55; }
+.bx-tips { margin-top: 1.5rem; background: #fff; border: 1px solid var(--border-lt); border-radius: var(--radius); padding: 1rem 1.3rem; }
+.bx-tips summary { cursor: pointer; font-weight: 600; color: var(--navy); }
+.bx-tips ul { margin-top: .8rem; display: grid; gap: .5rem; font-size: .9rem; color: #374151; padding-left: 1.1rem; }
+.bx-tips code { font-family: var(--mono); font-size: .8rem; background: var(--paper); padding: .1rem .35rem; border-radius: 4px; }
+
+.bx-dlg { border: 0; border-radius: 18px; padding: 1.4rem; width: min(560px, calc(100vw - 32px)); box-shadow: var(--shadow-lg); color: var(--text); }
+.bx-dlg::backdrop { background: rgba(12,31,63,.55); backdrop-filter: blur(3px); }
+.bx-dlg[open] { animation: bxDlg .3s var(--ease-out); }
+@keyframes bxDlg { from { opacity: 0; transform: translateY(10px) scale(.98); } }
+.bx-dlg-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: .8rem; }
+.bx-dlg-head h2 { font-family: var(--serif); font-size: 1.6rem; color: var(--navy); }
+.bx-x { border: 0; background: var(--paper); width: 2rem; height: 2rem; border-radius: 50%; font-size: 1.2rem; cursor: pointer; color: var(--navy); }
+.bx-tabs { display: inline-flex; gap: .3rem; background: var(--paper); border-radius: 10px; padding: 3px; }
+.bx-tabs button { border: 0; background: transparent; font: 600 .82rem var(--sans); padding: .45rem .9rem; border-radius: 8px; cursor: pointer; color: var(--muted); }
+.bx-tabs button[aria-selected="true"] { background: #fff; color: var(--navy); box-shadow: var(--shadow-sm); }
+.bx-cite-txt { margin: 1rem 0; padding: 1rem; background: var(--offwhite); border: 1px solid var(--border-lt); border-radius: 10px; font-size: .92rem; line-height: 1.6; padding-left: 2.2rem; text-indent: -1.2rem; }
+.bx-dlg-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.bx-drawer { margin-right: 0; margin-top: 0; height: 100dvh; max-height: 100dvh; border-radius: 18px 0 0 18px; width: min(460px, 100vw); display: none; flex-direction: column; gap: .6rem; }
+.bx-drawer[open] { display: flex; animation: bxDr .35s var(--ease-out); }
+@keyframes bxDr { from { transform: translateX(30px); opacity: 0; } }
+.bx-saved-list { flex: 1; overflow: auto; display: grid; align-content: start; gap: .6rem; }
+.bx-sv { border: 1px solid var(--border-lt); border-radius: 12px; padding: .8rem .9rem; display: grid; grid-template-columns: 1fr auto; gap: .2rem .6rem; }
+.bx-sv a { font-family: var(--serif); font-size: 1.05rem; font-weight: 600; color: var(--navy); text-decoration: none; line-height: 1.25; }
+.bx-sv small { font-size: .76rem; color: var(--muted); grid-column: 1; }
+.bx-sv button { grid-row: 1 / span 2; grid-column: 2; align-self: start; border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 1.1rem; }
+.bx-toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); background: var(--navy); color: #fff; font: 500 .88rem var(--sans); padding: .75rem 1.2rem; border-radius: 10px; opacity: 0; pointer-events: none; transition: all .3s var(--ease-out); z-index: 999; }
+.bx-toast.on { opacity: 1; transform: translate(-50%, 0); }
+
+@media (max-width: 760px) {
+  .bx-hero { padding-top: calc(var(--nav-h) + 2.5rem); }
+  .bx-kbd { display: none; }
+  .bx-go { padding: .75rem 1rem; }
+  .bx-pico { grid-template-columns: 1fr 1fr; }
+  .bx-pico .bx-go { grid-column: 1 / -1; }
+  .bx-feats { grid-template-columns: 1fr; }
+  .bx-card { padding: 1.15rem 1.1rem 1rem; }
+  .bx-title { font-size: 1.25rem; }
+  .bx-seg button { padding: .5rem .6rem; font-size: .78rem; }
+}
+@media (prefers-reduced-motion: reduce) { .bx-card, .bx-dlg[open], .bx-drawer[open] { animation: none; } }
+</style>
+
+<script>
+type Au = { last: string; ini: string; first?: string };
+type Item = {
+  id: string; src: string; title: string; authors: Au[]; journal: string; jabbr?: string; year?: string | number;
+  vol?: string; issue?: string; pages?: string; doi?: string; pmid?: string; pmcid?: string; abs: string;
+  cites: number; kind: string; oa: boolean; pdf?: string | null; url: string; epmc?: string; preprint?: boolean;
+};
+
+const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector(s) as T;
+const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
+const ta = document.createElement('textarea');
+const decode = (s: string) => { ta.innerHTML = s; return ta.value; };
+const strip = (s: string) => decode(String(s || '').replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim();
+const YEAR = new Date().getFullYear();
+const PER = 20;
+
+// ───────── traducción de términos (español → inglés) ─────────
+const DIC: [string, string][] = Object.entries({
+  'punción seca': 'dry needling', 'dolor miofascial': 'myofascial pain', 'punto gatillo': 'trigger point', 'puntos gatillo': 'trigger points',
+  'ligamento cruzado anterior': 'anterior cruciate ligament', 'ligamento cruzado posterior': 'posterior cruciate ligament',
+  'manguito rotador': 'rotator cuff', 'fascitis plantar': 'plantar fasciitis', 'esguince de tobillo': 'ankle sprain', 'tendón de aquiles': 'achilles tendon',
+  'tendinopatía rotuliana': 'patellar tendinopathy', 'dolor lumbar': 'low back pain', 'lumbalgia': 'low back pain', 'cervicalgia': 'neck pain', 'dolor de cuello': 'neck pain',
+  'dolor de hombro': 'shoulder pain', 'dolor de rodilla': 'knee pain', 'dolor patelofemoral': 'patellofemoral pain', 'terapia manual': 'manual therapy',
+  'vendaje neuromuscular': 'kinesio taping', 'suelo pélvico': 'pelvic floor', 'piso pélvico': 'pelvic floor', 'adulto mayor': 'older adults', 'adultos mayores': 'older adults',
+  'accidente cerebrovascular': 'stroke', 'evento vascular cerebral': 'stroke', 'parálisis cerebral': 'cerebral palsy', 'lesión medular': 'spinal cord injury',
+  'revisión sistemática': 'systematic review', 'metaanálisis': 'meta-analysis', 'meta-análisis': 'meta-analysis', 'ensayo clínico': 'clinical trial', 'ensayo controlado aleatorizado': 'randomized controlled trial',
+  'calidad de vida': 'quality of life', 'rango de movimiento': 'range of motion', 'amplitud de movimiento': 'range of motion', 'entrenamiento de fuerza': 'strength training',
+  'ejercicio excéntrico': 'eccentric exercise', 'ejercicio terapéutico': 'therapeutic exercise', 'control motor': 'motor control', 'dolor crónico': 'chronic pain', 'crónica': 'chronic', 'crónico': 'chronic', 'aguda': 'acute', 'agudo': 'acute',
+  'tendinopatía': 'tendinopathy', 'fisioterapia': 'physiotherapy', 'rehabilitación': 'rehabilitation', 'ejercicio': 'exercise', 'ejercicios': 'exercise', 'fuerza': 'strength',
+  'hombro': 'shoulder', 'rodilla': 'knee', 'cadera': 'hip', 'tobillo': 'ankle', 'codo': 'elbow', 'muñeca': 'wrist', 'columna': 'spine', 'pie': 'foot', 'mano': 'hand', 'cuello': 'neck',
+  'dolor': 'pain', 'lesión': 'injury', 'lesiones': 'injuries', 'deportistas': 'athletes', 'atletas': 'athletes', 'futbolistas': 'soccer players', 'corredores': 'runners', 'niños': 'children',
+  'anatomía': 'anatomy', 'biomecánica': 'biomechanics', 'electroterapia': 'electrotherapy', 'ultrasonido': 'ultrasound', 'ecografía': 'ultrasound imaging', 'estiramiento': 'stretching', 'estiramientos': 'stretching',
+  'propiocepción': 'proprioception', 'equilibrio': 'balance', 'marcha': 'gait', 'músculo': 'muscle', 'músculos': 'muscles', 'hipertrofia': 'hypertrophy', 'artrosis': 'osteoarthritis', 'osteoartritis': 'osteoarthritis',
+  'escoliosis': 'scoliosis', 'embarazo': 'pregnancy', 'isquiotibiales': 'hamstring', 'cuádriceps': 'quadriceps', 'menisco': 'meniscus', 'fractura': 'fracture', 'cirugía': 'surgery', 'postoperatorio': 'postoperative',
+  'vendaje': 'taping', 'masaje': 'massage', 'movilización': 'mobilization', 'manipulación': 'manipulation', 'calor': 'heat', 'frío': 'cryotherapy', 'crioterapia': 'cryotherapy', 'obesidad': 'obesity',
+  'diabetes': 'diabetes', 'sarcopenia': 'sarcopenia', 'fatiga': 'fatigue', 'rendimiento': 'performance', 'prevención': 'prevention', 'tratamiento': 'treatment', 'eficacia': 'efficacy', 'efectividad': 'effectiveness',
+  'mujeres': 'women', 'hombres': 'men', 'pacientes': 'patients', 'adultos': 'adults', 'jóvenes': 'young', 'sueño': 'sleep', 'respiratoria': 'respiratory', 'cardiaca': 'cardiac', 'cardíaca': 'cardiac',
+}).sort((a, b) => b[0].length - a[0].length);
+const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const STOP = /\b(de|del|la|las|el|los|en|y|e|para|con|por|un|una|sobre|al|a)\b/g;
+function translate(q: string) {
+  let s = norm(q), hit = false;
+  for (const [es, en] of DIC) {
+    const re = new RegExp(`(^|[^a-z])${norm(es).replace(/[-]/g, '\\-')}(?=$|[^a-z])`, 'g');
+    if (re.test(s)) { hit = true; s = s.replace(re, `$1${en}`); }
+  }
+  if (!hit) return q;
+  return s.replace(/"([^"]*)"/g, (m) => m).replace(STOP, ' ').replace(/\s+/g, ' ').trim();
+}
+
+// ───────── utilidades de texto ─────────
+const HEAD_ES: Record<string, string> = {
+  background: 'Antecedentes', introduction: 'Introducción', context: 'Contexto', objective: 'Objetivo', objectives: 'Objetivos', aim: 'Objetivo', aims: 'Objetivos', purpose: 'Propósito',
+  method: 'Métodos', methods: 'Métodos', design: 'Diseño', 'materials and methods': 'Métodos', setting: 'Entorno', participants: 'Participantes', interventions: 'Intervenciones',
+  results: 'Resultados', result: 'Resultados', findings: 'Hallazgos', conclusion: 'Conclusión', conclusions: 'Conclusiones', interpretation: 'Interpretación', discussion: 'Discusión',
+  'data sources': 'Fuentes', 'study selection': 'Selección de estudios', 'data extraction': 'Extracción de datos', 'evidence acquisition': 'Búsqueda de evidencia', 'evidence synthesis': 'Síntesis',
+  'main outcome measures': 'Desenlaces', 'outcome measures': 'Desenlaces', limitations: 'Limitaciones', significance: 'Relevancia', 'clinical relevance': 'Relevancia clínica',
+  'level of evidence': 'Nivel de evidencia', 'trial registration': 'Registro', 'registration': 'Registro', 'study design': 'Diseño', 'eligibility criteria': 'Criterios de elegibilidad',
+};
+const HEAD_RE = new RegExp(`(^|[.\\n]\\s*)(${Object.keys(HEAD_ES).concat(['antecedentes', 'objetivos?', 'métodos', 'resultados', 'conclusiones?']).join('|')}):\\s`, 'gi');
+type Sec = { h: string; t: string };
+function sections(html: string): Sec[] {
+  if (!html) return [];
+  let s = html.replace(/<\/?(p|br|div)[^>]*>/gi, '\n');
+  s = s.replace(/<(h\d|b|strong)>\s*([^<]{2,60}?)\s*:?\s*<\/\1>\s*:?/gi, '\n§$2§');
+  s = strip(s.replace(/\n/g, ' \u0001 ')).replace(/\s*\u0001\s*/g, '\n');
+  s = s.replace(HEAD_RE, (_m, p, h) => `${p}\n§${h}§`);
+  const parts = s.split('§'), out: Sec[] = [];
+  if (parts[0].trim()) out.push({ h: '', t: parts[0].trim() });
+  for (let i = 1; i < parts.length; i += 2) out.push({ h: parts[i].trim(), t: (parts[i + 1] || '').trim() });
+  return out.filter((x) => x.t);
+}
+const sentences = (t: string) => t.match(/[^.!?]+(?:[.!?](?!\d)|$)+/g)?.map((x) => x.trim()).filter(Boolean) || [t];
+function essence(secs: Sec[]) {
+  const c = secs.find((x) => /conclu|interpret|implicat|significance/i.test(x.h));
+  if (c) return c.t;
+  const all = secs.map((x) => x.t).join(' ');
+  return sentences(all).slice(-2).join(' ');
+}
+function keyResult(secs: Sec[]) {
+  const r = secs.find((x) => /result|finding|synthesis/i.test(x.h));
+  if (!r) return '';
+  const ss = sentences(r.t);
+  return ss.find((x) => /p\s*[<=≤]|95\s*%|\bCI\b|\bSMD\b|\bMD\b|\bOR\b|\bRR\b|\bHR\b|significant/i.test(x)) || ss[0] || '';
+}
+const headEs = (h: string) => HEAD_ES[h.toLowerCase()] || h;
+function invert(ix: Record<string, number[]> | null) {
+  if (!ix) return '';
+  const arr: string[] = [];
+  for (const [w, ps] of Object.entries(ix)) for (const p of ps) arr[p] = w;
+  return arr.join(' ');
+}
+function kindOf(types: string[], title: string) {
+  const t = (types.join(' ') + ' ' + title).toLowerCase();
+  if (/meta-?analy/.test(t)) return 'ma';
+  if (/systematic[ -]review|scoping review|umbrella review/.test(t)) return 'sr';
+  if (/randomi[sz]ed\b[^.]{0,30}\btrial|\brct\b/.test(t)) return 'rct';
+  if (/clinical trial/.test(t)) return 'ct';
+  if (/\breview\b/.test(t)) return 'rev';
+  if (/case report/.test(t)) return 'case';
+  if (/preprint|posted-content/.test(t)) return 'pp';
+  return 'art';
+}
+const KIND: Record<string, [string, string]> = {
+  ma: ['Meta-análisis', 't-hi'], sr: ['Revisión sistemática', 't-hi'], rct: ['Ensayo clínico aleatorizado', 't-rct'], ct: ['Ensayo clínico', 't-rct'],
+  rev: ['Revisión', ''], case: ['Reporte de caso', ''], pp: ['Preprint', 't-pp'], art: ['Artículo', ''],
+};
+function splitName(n: string): Au {
+  const p = n.trim().split(/\s+/); const last = p.pop() || '';
+  return { last, ini: p.map((x) => x[0]).join('').toUpperCase(), first: p.join(' ') };
+}
+
+// ───────── normalizar resultados ─────────
+function fromEPMC(r: any): Item {
+  const authors: Au[] = (r.authorList?.author || []).map((a: any) => ({ last: a.lastName || a.collectiveName || a.fullName || '', ini: (a.initials || '').replace(/[^A-Za-z]/g, ''), first: a.firstName }));
+  if (!authors.length && r.authorString) r.authorString.replace(/\.$/, '').split(', ').forEach((s: string) => { const m = s.split(' '); authors.push({ last: m.slice(0, -1).join(' ') || s, ini: m.length > 1 ? m[m.length - 1] : '' }); });
+  const ji = r.journalInfo || {};
+  const ft: any[] = r.fullTextUrlList?.fullTextUrl || [];
+  let pdf = (ft.find((u) => u.documentStyle === 'pdf' && u.availabilityCode === 'OA') || ft.find((u) => u.documentStyle === 'pdf' && u.availabilityCode === 'F'))?.url || null;
+  if (!pdf && r.pmcid && r.isOpenAccess === 'Y') pdf = `https://europepmc.org/articles/${r.pmcid}?pdf=render`;
+  const title = strip(r.title || '');
+  const epmc = `https://europepmc.org/article/${r.source}/${r.id}`;
+  return {
+    id: 'E' + r.source + r.id, src: 'Europe PMC', title, authors,
+    journal: ji.journal?.title || r.bookOrReportDetails?.publisher || (r.source === 'PPR' ? 'Preprint' : ''), jabbr: ji.journal?.isoabbreviation || ji.journal?.medlineAbbreviation,
+    year: r.pubYear, vol: ji.volume, issue: ji.issue, pages: r.pageInfo, doi: r.doi, pmid: r.pmid, pmcid: r.pmcid, abs: r.abstractText || '',
+    cites: r.citedByCount || 0, kind: kindOf(r.pubTypeList?.pubType || [], title), oa: r.isOpenAccess === 'Y' || !!pdf, pdf,
+    url: r.pmid ? `https://pubmed.ncbi.nlm.nih.gov/${r.pmid}/` : r.doi ? `https://doi.org/${r.doi}` : epmc, epmc, preprint: r.source === 'PPR',
+  };
+}
+function fromOA(w: any): Item {
+  const pl = w.primary_location || {}, b = w.biblio || {};
+  const doi = w.doi ? w.doi.replace('https://doi.org/', '') : '';
+  const pmid = w.ids?.pmid ? String(w.ids.pmid).split('/').pop() : '';
+  const pmcid = w.ids?.pmcid ? String(w.ids.pmcid).split('/').pop() : '';
+  const pdf = w.best_oa_location?.pdf_url || (pmcid ? `https://europepmc.org/articles/${pmcid}?pdf=render` : null);
+  const title = strip(w.display_name || w.title || '');
+  return {
+    id: 'O' + String(w.id).split('/').pop(), src: 'OpenAlex', title, authors: (w.authorships || []).map((a: any) => splitName(a.author?.display_name || '')),
+    journal: pl.source?.display_name || '', year: w.publication_year, vol: b.volume, issue: b.issue,
+    pages: b.first_page ? b.first_page + (b.last_page && b.last_page !== b.first_page ? '-' + b.last_page : '') : '',
+    doi, pmid, pmcid, abs: invert(w.abstract_inverted_index), cites: w.cited_by_count || 0, kind: kindOf([w.type || ''], title),
+    oa: !!w.open_access?.is_oa, pdf, url: doi ? `https://doi.org/${doi}` : pl.landing_page_url || w.id, preprint: w.type === 'preprint',
+  };
+}
+
+// ───────── estado ─────────
+const S = { q: '', qx: '', src: 'epmc', f: new Set<string>(), sort: 'rel', y0: '', y1: '', tr: true, cursor: '*', page: 1, total: 0, shown: 0, ctl: null as AbortController | null };
+const store = new Map<string, Item>();
+let saved: Record<string, Item> = {};
+try { saved = JSON.parse(localStorage.getItem('giaf-guardados') || '{}') || {}; } catch { saved = {}; }
+const persist = () => { try { localStorage.setItem('giaf-guardados', JSON.stringify(saved)); } catch {} $('#bx-saved-n').textContent = String(Object.keys(saved).length); };
+persist();
+
+function years(): [string, string] {
+  let y0 = S.y0, y1 = S.y1;
+  if (!y0 && !y1 && S.f.has('5y')) y0 = String(YEAR - 4);
+  return [y0, y1];
+}
+
+function urlEPMC() {
+  let q = `(${S.qx})`;
+  const ty: string[] = [];
+  if (S.f.has('sr')) ty.push('PUB_TYPE:"systematic-review" OR TITLE:"systematic review"');
+  if (S.f.has('ma')) ty.push('PUB_TYPE:"meta-analysis" OR TITLE:"meta-analysis"');
+  if (S.f.has('rct')) ty.push('PUB_TYPE:"randomized controlled trial" OR TITLE:"randomized controlled" OR TITLE:"randomised controlled"');
+  if (S.f.has('rev')) ty.push('PUB_TYPE:"review"');
+  if (ty.length) q += ` AND (${ty.join(' OR ')})`;
+  if (S.f.has('oa')) q += ' AND OPEN_ACCESS:y';
+  if (S.f.has('es')) q += ' AND LANG:spa';
+  const [y0, y1] = years();
+  if (y0 || y1) q += ` AND PUB_YEAR:[${y0 || 1800} TO ${y1 || YEAR}]`;
+  const sort = S.sort === 'cit' ? '&sort=CITED%20desc' : S.sort === 'new' ? '&sort=P_PDATE_D%20desc' : '';
+  return `https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=${encodeURIComponent(q)}&format=json&resultType=core&pageSize=${PER}&cursorMark=${encodeURIComponent(S.cursor)}${sort}`;
+}
+function urlOA() {
+  const f: string[] = [];
+  const ty: string[] = [];
+  if (S.f.has('sr')) ty.push('systematic review');
+  if (S.f.has('ma')) ty.push('meta-analysis');
+  if (S.f.has('rct')) ty.push('randomized controlled trial');
+  if (ty.length) f.push('title.search:' + ty.map((t) => `"${t}"`).join('|'));
+  if (S.f.has('rev')) f.push('type:review');
+  if (S.f.has('oa')) f.push('is_oa:true');
+  if (S.f.has('es')) f.push('language:es');
+  const [y0, y1] = years();
+  if (y0 || y1) f.push(`publication_year:${y0 || 1800}-${y1 || YEAR}`);
+  const sort = S.sort === 'cit' ? '&sort=cited_by_count:desc' : S.sort === 'new' ? '&sort=publication_date:desc' : '';
+  const sel = 'id,doi,display_name,publication_year,authorships,primary_location,biblio,ids,abstract_inverted_index,cited_by_count,type,open_access,best_oa_location';
+  return `https://api.openalex.org/works?search=${encodeURIComponent(S.qx)}&per-page=${PER}&page=${S.page}&select=${sel}${f.length ? '&filter=' + encodeURIComponent(f.join(',')) : ''}${sort}`;
+}
+
+// ───────── render ─────────
+const results = $('#bx-results'), status = $('#bx-status'), more = $<HTMLButtonElement>('#bx-more'), empty = $('#bx-empty');
+let terms: RegExp | null = null;
+function mark(s: string) { return terms ? esc(s).replace(terms, '<mark>$1</mark>') : esc(s); }
+function authLine(a: Au[]) {
+  if (!a.length) return 'Autor no disponible';
+  const n = a.slice(0, 3).map((x) => `${x.last} ${x.ini}`.trim()).join(', ');
+  return a.length > 3 ? `${n} y ${a.length - 3} más` : n;
+}
+function card(it: Item, i: number) {
+  const secs = sections(it.abs);
+  const ess = secs.length ? essence(secs) : '';
+  const key = secs.length ? keyResult(secs) : '';
+  const [kl, kc] = KIND[it.preprint ? 'pp' : it.kind] || KIND.art;
+  const scholar = `https://scholar.google.com/scholar?q=${encodeURIComponent(it.title)}`;
+  const trans = `https://translate.google.com/translate?sl=auto&tl=es&u=${encodeURIComponent(it.pmcid ? `https://pmc.ncbi.nlm.nih.gov/articles/${it.pmcid}/` : it.url)}`;
+  const isSaved = !!saved[it.id];
+  return `<article class="bx-card" style="--i:${i % PER}" data-id="${esc(it.id)}">
+    <div class="bx-top"><span class="bx-badge ${kc}">${kl}</span>${it.oa ? '<span class="bx-badge t-oa">Acceso abierto</span>' : ''}<span class="bx-yr">${esc(it.year || '')}</span></div>
+    <h3 class="bx-title"><a href="${esc(it.url)}" target="_blank" rel="noopener">${mark(it.title)}</a></h3>
+    <p class="bx-auth">${esc(authLine(it.authors))}${it.journal ? ` · <i>${esc(it.journal)}</i>` : ''}</p>
+    ${ess ? `<div class="bx-ess"><span class="bx-ess-l">Lo esencial</span>${mark(ess)}</div>` : '<p class="bx-key">Este artículo no tiene resumen disponible en la base de datos.</p>'}
+    ${key && key !== ess ? `<p class="bx-key"><b>Dato clave:</b> ${esc(key)}</p>` : ''}
+    ${secs.length ? `<details class="bx-abs"><summary>Resumen completo</summary><div class="bx-abs-body">${secs.map((s) => `<div>${s.h ? `<h4>${esc(headEs(s.h))}</h4>` : ''}<p>${esc(s.t)}</p></div>`).join('')}</div></details>` : ''}
+    <div class="bx-acts">
+      ${it.pdf ? `<a class="bx-btn pdf" href="${esc(it.pdf)}" target="_blank" rel="noopener">↓ PDF gratis</a>` : `<a class="bx-btn" href="${scholar}" target="_blank" rel="noopener">Buscar PDF</a>`}
+      <a class="bx-btn" href="${esc(it.url)}" target="_blank" rel="noopener">Leer artículo ↗</a>
+      <button type="button" class="bx-btn" data-act="cite">❝ Citar</button>
+      <button type="button" class="bx-btn" data-act="save" aria-pressed="${isSaved}">${isSaved ? '★ Guardado' : '☆ Guardar'}</button>
+      <a class="bx-btn" href="${trans}" target="_blank" rel="noopener">Traducir</a>
+    </div>
+    <div class="bx-foot">
+      <span>Citado por ${it.cites.toLocaleString('es-MX')}</span>
+      ${it.pmid ? `<a href="https://pubmed.ncbi.nlm.nih.gov/${esc(it.pmid)}/" target="_blank" rel="noopener">PMID ${esc(it.pmid)}</a>` : ''}
+      ${it.pmcid ? `<a href="https://pmc.ncbi.nlm.nih.gov/articles/${esc(it.pmcid)}/" target="_blank" rel="noopener">${esc(it.pmcid)}</a>` : ''}
+      ${it.doi ? `<a href="https://doi.org/${esc(it.doi)}" target="_blank" rel="noopener">DOI ${esc(it.doi)}</a>` : ''}
+      <span>vía ${it.src}</span>
+    </div>
+  </article>`;
+}
+
+function statusBar() {
+  const note = S.qx !== S.q ? `<span class="bx-q-note">Buscando en inglés: <b>${esc(S.qx)}</b> · <button type="button" data-act="raw">buscar tal cual lo escribí</button></span>` : '';
+  status.innerHTML = `<span><b>${S.total.toLocaleString('es-MX')}</b> artículos · ${S.src === 'epmc' ? 'PubMed · Europe PMC' : 'OpenAlex'}</span>
+    <label>Ordenar <select id="bx-sort"><option value="rel">Relevancia</option><option value="cit">Más citados</option><option value="new">Más recientes</option></select></label>${note}`;
+  ($('#bx-sort') as HTMLSelectElement).value = S.sort;
+}
+
+function setSrc(src: string) {
+  S.src = src; document.querySelectorAll('.bx-seg button').forEach((x) => x.setAttribute('aria-pressed', String((x as HTMLElement).dataset.src === src)));
+}
+async function run(append = false, fallback = true) {
+  if (!S.q) return;
+  S.ctl?.abort(); const ctl = (S.ctl = new AbortController());
+  let timedOut = false;
+  const timer = window.setTimeout(() => { timedOut = true; ctl.abort(); }, 12000);
+  if (!append) {
+    S.cursor = '*'; S.page = 1; S.shown = 0;
+    results.innerHTML = '<div class="bx-skel"></div><div class="bx-skel"></div><div class="bx-skel"></div>';
+    status.innerHTML = ''; empty.hidden = true; more.hidden = true;
+    syncURL();
+  } else { more.disabled = true; more.textContent = 'Cargando…'; }
+  try {
+    const res = await fetch(S.src === 'epmc' ? urlEPMC() : urlOA(), { signal: ctl.signal });
+    if (!res.ok) throw new Error(String(res.status));
+    const data = await res.json();
+    let items: Item[];
+    if (S.src === 'epmc') { S.total = data.hitCount || 0; items = (data.resultList?.result || []).map(fromEPMC); S.cursor = data.nextCursorMark || ''; }
+    else { S.total = data.meta?.count || 0; items = (data.results || []).map(fromOA); S.page++; }
+    items.forEach((it) => store.set(it.id, it));
+    const html = items.map((it, i) => card(it, i)).join('');
+    if (!append) {
+      statusBar();
+      results.innerHTML = html || `<div class="bx-msg"><h3>Sin resultados</h3><p>Prueba con menos filtros, otras palabras${S.src === 'epmc' ? ' o cambia a OpenAlex' : ' o cambia a PubMed · Europe PMC'}.</p></div>`;
+    } else results.insertAdjacentHTML('beforeend', html);
+    S.shown += items.length;
+    more.hidden = !(items.length === PER && S.shown < S.total && (S.src === 'oa' || S.cursor));
+  } catch (e: any) {
+    if (e.name === 'AbortError' && !timedOut) return;
+    if (!append && fallback) {
+      const other = S.src === 'epmc' ? 'oa' : 'epmc';
+      toast(`${S.src === 'epmc' ? 'Europe PMC' : 'OpenAlex'} no respondió · probando con ${other === 'oa' ? 'OpenAlex' : 'Europe PMC'}`);
+      setSrc(other); clearTimeout(timer); return run(false, false);
+    }
+    if (!append) results.innerHTML = `<div class="bx-msg"><h3>No pudimos conectar</h3><p>La base de datos no respondió. Revisa tu conexión o prueba con la otra fuente.</p></div>`;
+    else toast('No se pudieron cargar más resultados');
+  } finally { clearTimeout(timer); more.disabled = false; more.textContent = 'Cargar más resultados'; }
+}
+
+function search(q: string) {
+  S.q = q.trim(); if (!S.q) { $('#bx-q').focus(); return; }
+  S.qx = S.tr ? translate(S.q) : S.q;
+  const words = S.qx.replace(/["()*]/g, ' ').split(/\s+/).filter((w) => w.length > 3 && !/^(and|or|not)$/i.test(w));
+  terms = words.length ? new RegExp(`\\b(${words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'gi') : null;
+  run();
+}
+
+function syncURL() {
+  const p = new URLSearchParams();
+  p.set('q', S.q);
+  if (S.src !== 'epmc') p.set('src', S.src);
+  if (S.f.size) p.set('f', [...S.f].join(','));
+  if (S.sort !== 'rel') p.set('sort', S.sort);
+  if (S.y0) p.set('y0', S.y0);
+  if (S.y1) p.set('y1', S.y1);
+  if (!S.tr) p.set('tr', '0');
+  history.replaceState(null, '', `${location.pathname}?${p}`);
+}
+
+// ───────── citas ─────────
+function apa(it: Item) {
+  const a = it.authors.map((x) => `${x.last}${x.ini ? ', ' + x.ini.split('').map((c) => c + '.').join(' ') : ''}`);
+  let au = '';
+  if (a.length === 1) au = a[0];
+  else if (a.length && a.length <= 20) au = a.slice(0, -1).join(', ') + ', & ' + a[a.length - 1];
+  else if (a.length > 20) au = a.slice(0, 19).join(', ') + ', … ' + a[a.length - 1];
+  const t = it.title.replace(/\.$/, '');
+  const src = it.journal ? ` ${it.journal}${it.vol ? `, ${it.vol}` : ''}${it.issue ? `(${it.issue})` : ''}${it.pages ? `, ${it.pages}` : ''}.` : '';
+  return `${au ? au + ' ' : ''}(${it.year || 's. f.'}). ${t}.${src}${it.doi ? ` https://doi.org/${it.doi}` : it.url ? ' ' + it.url : ''}`;
+}
+function van(it: Item) {
+  const a = it.authors.map((x) => `${x.last} ${x.ini}`.trim());
+  const au = a.length > 6 ? a.slice(0, 6).join(', ') + ', et al' : a.join(', ');
+  const t = it.title.replace(/\.$/, '');
+  return `${au ? au + '. ' : ''}${t}. ${it.jabbr || it.journal || ''}. ${it.year || ''}${it.vol ? ';' + it.vol : ''}${it.issue ? `(${it.issue})` : ''}${it.pages ? ':' + it.pages : ''}.${it.doi ? ` doi:${it.doi}` : ''}${it.pmid ? ` PMID: ${it.pmid}.` : ''}`;
+}
+function ris(list: Item[]) {
+  return list.map((it) => {
+    const [sp, ep] = (it.pages || '').split('-');
+    const L = [['TY', 'JOUR'], ['TI', it.title], ...it.authors.map((x) => ['AU', `${x.last}, ${x.first || x.ini}`]), ['PY', it.year], ['JO', it.journal], ['VL', it.vol], ['IS', it.issue], ['SP', sp], ['EP', ep], ['DO', it.doi], ['AN', it.pmid], ['UR', it.url], ['AB', strip(it.abs)]];
+    return L.filter((x) => x[1]).map(([k, v]) => `${k}  - ${v}`).join('\r\n') + '\r\nER  - ';
+  }).join('\r\n\r\n') + '\r\n';
+}
+function bib(list: Item[]) {
+  return list.map((it) => {
+    const key = (norm(it.authors[0]?.last || 'anon').replace(/[^a-z]/g, '') + (it.year || '') + (norm(it.title).match(/[a-z]{4,}/)?.[0] || '')).slice(0, 40);
+    const f = [['title', it.title], ['author', it.authors.map((x) => `${x.last}, ${x.first || x.ini}`).join(' and ')], ['journal', it.journal], ['year', it.year], ['volume', it.vol], ['number', it.issue], ['pages', (it.pages || '').replace('-', '--')], ['doi', it.doi], ['pmid', it.pmid], ['url', it.url]];
+    return `@article{${key},\n` + f.filter((x) => x[1]).map(([k, v]) => `  ${k} = {${String(v).replace(/[{}]/g, '')}}`).join(',\n') + '\n}';
+  }).join('\n\n') + '\n';
+}
+function download(name: string, text: string, type: string) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+async function copy(t: string, msg = 'Copiado al portapapeles') {
+  try { await navigator.clipboard.writeText(t); toast(msg); } catch { toast('No se pudo copiar'); }
+}
+let tt = 0;
+function toast(m: string) { const el = $('#bx-toast'); el.textContent = m; el.classList.add('on'); clearTimeout(tt); tt = window.setTimeout(() => el.classList.remove('on'), 2200); }
+
+// ───────── diálogos ─────────
+const dCite = $<HTMLDialogElement>('#bx-cite'), dSaved = $<HTMLDialogElement>('#bx-saved');
+let citing: Item | null = null, fmt = 'apa';
+const paintCite = () => { if (citing) $('#bx-cite-txt').textContent = fmt === 'apa' ? apa(citing) : van(citing); document.querySelectorAll('.bx-tabs button').forEach((b) => b.setAttribute('aria-selected', String((b as HTMLElement).dataset.fmt === fmt))); };
+document.querySelectorAll<HTMLElement>('.bx-tabs button').forEach((b) => b.addEventListener('click', () => { fmt = b.dataset.fmt!; paintCite(); }));
+$('#bx-cite-copy').addEventListener('click', () => copy($('#bx-cite-txt').textContent || '', 'Cita copiada'));
+$('#bx-cite-ris').addEventListener('click', () => citing && download('cita.ris', ris([citing]), 'application/x-research-info-systems'));
+$('#bx-cite-bib').addEventListener('click', () => citing && download('cita.bib', bib([citing]), 'application/x-bibtex'));
+[dCite, dSaved].forEach((d) => d.addEventListener('click', (e) => { if (e.target === d) d.close(); }));
+
+function paintSaved() {
+  const list = Object.values(saved);
+  $('#bx-saved-list').innerHTML = list.length
+    ? list.map((it) => `<div class="bx-sv"><a href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.title)}</a><small>${esc(authLine(it.authors))} · ${esc(it.year || '')}${it.pdf ? ` · <a href="${esc(it.pdf)}" target="_blank" rel="noopener" style="font:inherit;color:var(--blue)">PDF</a>` : ''}</small><button type="button" data-rm="${esc(it.id)}" aria-label="Quitar">×</button></div>`).join('')
+    : '<p class="bx-msg" style="padding:2rem 0">Aún no guardas artículos. Usa ☆ Guardar en cualquier resultado para armar tu bibliografía.</p>';
+}
+$('#bx-saved-t').addEventListener('click', () => { paintSaved(); dSaved.showModal(); });
+$('#bx-saved-list').addEventListener('click', (e) => {
+  const id = (e.target as HTMLElement).closest<HTMLElement>('[data-rm]')?.dataset.rm; if (!id) return;
+  delete saved[id]; persist(); paintSaved();
+  const b = results.querySelector(`[data-id="${CSS.escape(id)}"] [data-act="save"]`); if (b) { b.setAttribute('aria-pressed', 'false'); b.textContent = '☆ Guardar'; }
+});
+const need = () => { const l = Object.values(saved); if (!l.length) toast('No hay artículos guardados'); return l; };
+$('#bx-exp-apa').addEventListener('click', () => { const l = need(); if (l.length) copy(l.map(apa).sort().join('\n\n'), `${l.length} citas copiadas (APA)`); });
+$('#bx-exp-ris').addEventListener('click', () => { const l = need(); if (l.length) download('giaf-bibliografia.ris', ris(l), 'application/x-research-info-systems'); });
+$('#bx-exp-bib').addEventListener('click', () => { const l = need(); if (l.length) download('giaf-bibliografia.bib', bib(l), 'application/x-bibtex'); });
+$('#bx-exp-clr').addEventListener('click', () => { if (Object.keys(saved).length && confirm('¿Quitar todos los artículos guardados?')) { saved = {}; persist(); paintSaved(); results.querySelectorAll('[data-act="save"]').forEach((b) => { b.setAttribute('aria-pressed', 'false'); b.textContent = '☆ Guardar'; }); } });
+
+// ───────── eventos ─────────
+results.addEventListener('click', (e) => {
+  const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-act]'); if (!btn) return;
+  const it = store.get(btn.closest<HTMLElement>('.bx-card')!.dataset.id!); if (!it) return;
+  if (btn.dataset.act === 'cite') { citing = it; paintCite(); dCite.showModal(); }
+  if (btn.dataset.act === 'save') {
+    if (saved[it.id]) { delete saved[it.id]; btn.setAttribute('aria-pressed', 'false'); btn.textContent = '☆ Guardar'; }
+    else { saved[it.id] = it; btn.setAttribute('aria-pressed', 'true'); btn.textContent = '★ Guardado'; toast('Guardado en tu bibliografía'); }
+    persist();
+  }
+});
+status.addEventListener('change', (e) => { const t = e.target as HTMLSelectElement; if (t.id === 'bx-sort') { S.sort = t.value; run(); } });
+status.addEventListener('click', (e) => { if ((e.target as HTMLElement).dataset.act === 'raw') { S.tr = false; ($('#bx-tr') as HTMLInputElement).checked = false; search(S.q); } });
+more.addEventListener('click', () => run(true));
+$('#bx-form').addEventListener('submit', (e) => { e.preventDefault(); search(($('#bx-q') as HTMLInputElement).value); });
+document.querySelectorAll<HTMLElement>('.bx-seg button').forEach((b) => b.addEventListener('click', () => {
+  S.src = b.dataset.src!; document.querySelectorAll('.bx-seg button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); if (S.q) run();
+}));
+document.querySelectorAll<HTMLElement>('.bx-chip').forEach((b) => b.addEventListener('click', () => {
+  const f = b.dataset.f!; S.f.has(f) ? S.f.delete(f) : S.f.add(f); b.setAttribute('aria-pressed', String(S.f.has(f))); if (S.q) run();
+}));
+(['y0', 'y1'] as const).forEach((k) => $(`#bx-${k}`).addEventListener('change', (e) => { S[k] = (e.target as HTMLInputElement).value.trim(); if (S.q) run(); }));
+$('#bx-tr').addEventListener('change', (e) => { S.tr = (e.target as HTMLInputElement).checked; if (S.q) search(S.q); });
+document.querySelectorAll<HTMLElement>('.bx-sug').forEach((b) => b.addEventListener('click', () => { ($('#bx-q') as HTMLInputElement).value = b.dataset.q!; search(b.dataset.q!); }));
+const picoT = $('#bx-pico-t'), pico = $('#bx-pico');
+picoT.addEventListener('click', () => { pico.hidden = !pico.hidden; picoT.setAttribute('aria-expanded', String(!pico.hidden)); if (!pico.hidden) pico.querySelector<HTMLInputElement>('input')!.focus(); });
+function picoSearch() {
+  const parts = [...document.querySelectorAll<HTMLInputElement>('[data-pico]')].map((i) => i.value.trim()).filter(Boolean);
+  if (!parts.length) return toast('Llena al menos P e I');
+  const q = parts.map((p) => (parts.length > 1 ? `(${p})` : p)).join(' AND ');
+  ($('#bx-q') as HTMLInputElement).value = q; search(q);
+}
+$('#bx-pico-go').addEventListener('click', picoSearch);
+pico.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); picoSearch(); } });
+document.addEventListener('keydown', (e) => {
+  const t = e.target as HTMLElement;
+  if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(t.tagName) && !t.isContentEditable) { e.preventDefault(); $('#bx-q').focus(); }
+});
+
+// ───────── estado inicial desde la URL ─────────
+const P = new URLSearchParams(location.search);
+if (P.get('src') === 'oa') { S.src = 'oa'; document.querySelectorAll('.bx-seg button').forEach((x) => x.setAttribute('aria-pressed', String((x as HTMLElement).dataset.src === 'oa'))); }
+(P.get('f') || '').split(',').filter(Boolean).forEach((f) => { S.f.add(f); document.querySelector(`.bx-chip[data-f="${CSS.escape(f)}"]`)?.setAttribute('aria-pressed', 'true'); });
+if (P.get('sort')) S.sort = P.get('sort')!;
+if (P.get('y0')) ($('#bx-y0') as HTMLInputElement).value = S.y0 = P.get('y0')!;
+if (P.get('y1')) ($('#bx-y1') as HTMLInputElement).value = S.y1 = P.get('y1')!;
+if (P.get('tr') === '0') { S.tr = false; ($('#bx-tr') as HTMLInputElement).checked = false; }
+if (P.get('q')) { ($('#bx-q') as HTMLInputElement).value = P.get('q')!; search(P.get('q')!); }
+</script>
