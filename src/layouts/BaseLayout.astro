@@ -1,107 +1,183 @@
 ---
 import '../styles/global.css';
-export interface Props { title?: string; description?: string; }
-const { title = 'GIAF · Grupo de Investigación en Anatomía Funcional · UANL', description = 'Grupo de Investigación en Anatomía Funcional. UANL · FOD × Medicina.' } = Astro.props;
+export interface Props { title?: string; description?: string; image?: string; }
+const {
+  title = 'GIAF · Grupo de Investigación en Anatomía Funcional · UANL',
+  description = 'Grupo estudiantil de investigación en anatomía funcional de la UANL. Proyectos, capacitaciones y divulgación científica en fisioterapia y movimiento humano.',
+  image = '/equipo.jpg',
+} = Astro.props;
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+const links = [
+  { href: '/', label: 'Inicio' },
+  { href: '/articulos', label: 'Proyectos' },
+  { href: '/noticias', label: 'Noticias' },
+  { href: '/conocenos', label: 'Conócenos' },
+];
+const igPath = 'M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z';
 ---
 <!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
   <meta name="description" content={description}/>
+  <meta name="theme-color" content="#ffffff"/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:title" content={title}/>
+  <meta property="og:description" content={description}/>
+  <meta property="og:image" content={new URL(image, Astro.site ?? Astro.url).href}/>
+  <meta name="twitter:card" content="summary_large_image"/>
   <title>{title}</title>
   <link rel="icon" href="/logo-blue.png"/>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=DM+Sans:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+  <script is:inline>document.documentElement.classList.add('js');</script>
+  <slot name="head"/>
 </head>
 <body>
 
-<!-- Watermark: single fixed logo behind everything -->
+<div class="scroll-progress" aria-hidden="true"></div>
 <img src="/logo-blue.png" alt="" class="watermark-bg" aria-hidden="true"/>
 
-<nav id="navbar">
-  <a href="/" class="nav-brand">
-    <img src="/logo-blue.png" alt="GIAF" class="nav-logo-img"/>
-    <div class="nav-brand-text">
+<nav id="navbar" aria-label="Principal">
+  <a href="/" class="nav-brand" aria-label="GIAF, ir al inicio">
+    <img src="/logo-blue.png" alt="" class="nav-logo-img" width="46" height="46"/>
+    <span class="nav-brand-text">
       <span class="nav-brand-name">GIAF</span>
       <span class="nav-brand-sub">UANL · FOD × Medicina</span>
-    </div>
+    </span>
   </a>
-  <ul class="nav-links">
-    <li><a href="/">Inicio</a></li>
-    <li><a href="/articulos">Artículos</a></li>
-    <li><a href="/noticias">Noticias</a></li>
-    <li><a href="/conocenos">Conócenos</a></li>
-    <li><a href="https://instagram.com/giaf.uanl" target="_blank" class="nav-ig">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="flex-shrink:0"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+  <button class="nav-hamburger" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="nav-links">
+    <span></span><span></span><span></span>
+  </button>
+  <ul class="nav-links" id="nav-links">
+    {links.map((l) => (
+      <li><a href={l.href} aria-current={isActive(l.href) ? 'page' : undefined}>{l.label}</a></li>
+    ))}
+    <li><a href="https://instagram.com/giaf.uanl" target="_blank" rel="noopener" class="nav-ig">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={igPath}/></svg>
       Instagram
     </a></li>
-    <li><a href="/involucrate" class="btn-nav">Involúcrate</a></li>
+    <li><a href="/involucrate" class="btn-nav" aria-current={isActive('/involucrate') ? 'page' : undefined}>Únete al GIAF</a></li>
   </ul>
 </nav>
+<div class="nav-overlay" aria-hidden="true"></div>
 
-<slot/>
+<main>
+  <slot/>
+</main>
 
 <footer>
   <div class="footer-inner">
     <div class="footer-brand">
-      <div style="display:flex;align-items:center;gap:.75rem;margin-bottom:1rem;">
-        <img src="/logo-blue.png" alt="GIAF" style="width:44px;height:44px;object-fit:contain;filter:brightness(0) invert(1) opacity(.7)"/>
-        <div>
-          <div style="font-family:'Space Mono',monospace;font-size:.82rem;font-weight:700;color:#fff;letter-spacing:.1em;">GIAF</div>
-          <div style="font-size:.58rem;color:rgba(255,255,255,.4);">UANL · FOD × Medicina</div>
-        </div>
+      <div class="footer-logo">
+        <img src="/logo-blue.png" alt="" width="46" height="46"/>
+        <div><b>GIAF</b><small>UANL · FOD × Medicina</small></div>
       </div>
-      <p style="font-size:.82rem;color:rgba(255,255,255,.45);line-height:1.75;max-width:250px;">Grupo de Investigación en Anatomía Funcional. Generando conocimiento para la comprensión del cuerpo humano en movimiento.</p>
-      <div style="margin-top:1.25rem;">
-        <a href="https://instagram.com/giaf.uanl" target="_blank" class="footer-social-btn">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
-          @giaf.uanl
-        </a>
-      </div>
+      <p>Grupo de Investigación en Anatomía Funcional. Estudiantes que investigan cómo se mueve, se lesiona y se recupera el cuerpo humano.</p>
+      <a href="https://instagram.com/giaf.uanl" target="_blank" rel="noopener" class="footer-social-btn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={igPath}/></svg>
+        @giaf.uanl
+      </a>
     </div>
     <div>
       <p class="footer-col-title">Navegación</p>
       <ul class="footer-links">
-        <li><a href="/">Inicio</a></li>
-        <li><a href="/articulos">Artículos</a></li>
-        <li><a href="/noticias">Noticias</a></li>
-        <li><a href="/conocenos">Conócenos</a></li>
-        <li><a href="/involucrate">Involúcrate</a></li>
+        {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+        <li><a href="/involucrate">Únete al GIAF</a></li>
       </ul>
     </div>
     <div>
       <p class="footer-col-title">Facultades</p>
       <ul class="footer-links">
-        <li><a href="https://www.uanl.mx/unidades/fod/" target="_blank">FOD · UANL</a></li>
-        <li><a href="https://www.medicina.uanl.mx/" target="_blank">Medicina · UANL</a></li>
-        <li><a href="https://www.uanl.mx/" target="_blank">UANL</a></li>
+        <li><a href="https://www.uanl.mx/unidades/fod/" target="_blank" rel="noopener">FOD · UANL</a></li>
+        <li><a href="https://www.medicina.uanl.mx/" target="_blank" rel="noopener">Medicina · UANL</a></li>
+        <li><a href="https://www.uanl.mx/" target="_blank" rel="noopener">UANL</a></li>
       </ul>
     </div>
     <div>
       <p class="footer-col-title">Contacto</p>
       <ul class="footer-links">
         <li><a href="mailto:giaf@uanl.mx">giaf@uanl.mx</a></li>
-        <li><a href="https://instagram.com/giaf.uanl" target="_blank">@giaf.uanl</a></li>
-        <li><a href="#">San Nicolás de los Garza, NL</a></li>
+        <li><a href="https://instagram.com/giaf.uanl" target="_blank" rel="noopener">@giaf.uanl</a></li>
+        <li>San Nicolás de los Garza, N.L.</li>
       </ul>
     </div>
   </div>
+  <div class="footer-giant" aria-hidden="true">GIAF</div>
   <div class="footer-bottom">
-    <span class="footer-copy">© GIAF · UANL 2026 — Todos los derechos reservados</span>
-    <div class="footer-badges">
-      <span class="footer-badge">ASTRO 4</span>
-      <span class="footer-badge">OPEN ACCESS</span>
-    </div>
+    <span class="footer-copy">© {new Date().getFullYear()} GIAF · UANL — Anatomía funcional en movimiento</span>
+    <a href="#top" class="footer-top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">Volver arriba ↑</a>
   </div>
 </footer>
 
 <script>
+  /* Nav: sombra al hacer scroll + barra de progreso */
   const navbar = document.getElementById('navbar');
-  window.addEventListener('scroll', () => { navbar?.classList.toggle('scrolled', window.scrollY > 30); }, { passive:true });
-  const revealEls = document.querySelectorAll('.reveal');
-  const obs = new IntersectionObserver((entries) => { entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('visible'); obs.unobserve(e.target); } }); }, { threshold:0.1, rootMargin:'0px 0px -40px 0px' });
-  revealEls.forEach(el => obs.observe(el));
+  const bar = document.querySelector<HTMLElement>('.scroll-progress');
+  let ticking = false;
+  const onScroll = () => {
+    if (ticking) return; ticking = true;
+    requestAnimationFrame(() => {
+      const y = window.scrollY;
+      navbar?.classList.toggle('scrolled', y > 30);
+      const max = document.documentElement.scrollHeight - innerHeight;
+      bar?.style.setProperty('--p', String(max > 0 ? Math.min(y / max, 1) : 0));
+      ticking = false;
+    });
+  };
+  addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  /* Menú móvil */
+  const burger = document.querySelector<HTMLButtonElement>('.nav-hamburger');
+  const menu = document.getElementById('nav-links');
+  const overlay = document.querySelector<HTMLElement>('.nav-overlay');
+  const setMenu = (open: boolean) => {
+    burger?.setAttribute('aria-expanded', String(open));
+    burger?.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+    menu?.classList.toggle('is-open', open);
+    overlay?.classList.toggle('is-open', open);
+    document.body.style.overflow = open ? 'hidden' : '';
+  };
+  burger?.addEventListener('click', () => setMenu(burger.getAttribute('aria-expanded') !== 'true'));
+  overlay?.addEventListener('click', () => setMenu(false));
+  menu?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
+  matchMedia('(min-width: 901px)').addEventListener('change', (e) => { if (e.matches) setMenu(false); });
+
+  /* Aparición al hacer scroll */
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      const el = e.target as HTMLElement;
+      el.classList.add('visible');
+      if (el.classList.contains('stagger')) setTimeout(() => el.classList.add('settled'), 1400);
+      obs.unobserve(el);
+    });
+  }, { threshold: 0, rootMargin: '0px 0px -12% 0px' });
+  document.querySelectorAll('.reveal, .stagger, .line-mask').forEach((el) => { if (!el.closest('.hero')) obs.observe(el); });
+
+  /* Contadores animados: <span data-count="3">3</span> */
+  const countObs = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      const el = e.target as HTMLElement;
+      countObs.unobserve(el);
+      const to = Number(el.dataset.count); const suffix = el.dataset.suffix || '';
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches || !to) return;
+      const from = Number(el.dataset.from || 0); const t0 = performance.now(); const dur = 1400;
+      const step = (t: number) => {
+        const k = Math.min((t - t0) / dur, 1); const v = 1 - Math.pow(1 - k, 4);
+        el.textContent = Math.round(from + (to - from) * v) + suffix;
+        if (k < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    });
+  }, { threshold: 0.6 });
+  document.querySelectorAll('[data-count]').forEach((el) => countObs.observe(el));
 </script>
 </body>
 </html>

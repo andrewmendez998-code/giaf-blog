@@ -1,60 +1,70 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+const opciones = [
+  { t: 'Estudiante colaborador', d: 'Súmate a un proyecto activo y aprende a investigar haciéndolo. Ideal si vas en semestres intermedios o avanzados.' },
+  { t: 'Tesis e investigación', d: 'Desarrolla tu tesis dentro del GIAF, con el acompañamiento del grupo y de nuestros asesores.' },
+  { t: 'Capacitaciones', d: 'Asiste a nuestros módulos de formación: metodología, búsqueda de evidencia, bioestadística y más.' },
+  { t: 'Colaboración externa', d: '¿Eres de otra institución? Platiquemos sobre proyectos conjuntos o intercambio académico.' },
+];
+const asunto = encodeURIComponent('Quiero unirme al GIAF');
+const cuerpo = encodeURIComponent('Hola, GIAF:\n\nNombre:\nCarrera y semestre:\nÁrea de interés:\n\n¡Gracias!');
 ---
+<BaseLayout title="Únete al GIAF · UANL" description="Cómo formar parte del Grupo de Investigación en Anatomía Funcional de la UANL.">
 
-<BaseLayout title="Involúcrate · GIAF UANL">
-
-  <section style="padding: 8rem 0 4rem; background: var(--bg2); border-bottom: 1px solid var(--border2);">
+  <section class="page-hero">
     <div class="section-inner">
-      <p class="section-label">Involúcrate</p>
-      <h1 class="section-title">Forma Parte del GIAF</h1>
-      <p class="section-desc">Abierto a estudiantes de licenciatura y posgrado de FOD y Medicina UANL con interés en la investigación científica.</p>
+      <p class="section-label reveal">Involúcrate</p>
+      <h1 class="section-title"><span class="line-mask"><span>Forma parte</span></span><span class="line-mask"><span style="--d:.1s"><em>del GIAF</em></span></span></h1>
+      <p class="section-desc reveal" style="--d:.2s">Abierto a estudiantes de FOD y Medicina UANL con interés en la investigación. No necesitas experiencia previa: te capacitamos.</p>
     </div>
   </section>
 
   <section>
-    <div class="section-inner" style="max-width:760px;">
-
-      <!-- Opciones -->
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.25rem; margin-bottom:4rem;">
-        <div class="linea-card reveal reveal-delay-1">
-          <div class="linea-num">01</div>
-          <h3 class="linea-title">Estudiante Colaborador</h3>
-          <p class="linea-desc">Participa en proyectos activos del grupo. Ideal para estudiantes de semestrales avanzados que quieran experiencia en investigación.</p>
-        </div>
-        <div class="linea-card reveal reveal-delay-2">
-          <div class="linea-num">02</div>
-          <h3 class="linea-title">Tesis e Investigación</h3>
-          <p class="linea-desc">Desarrolla tu tesis de licenciatura o posgrado dentro del GIAF con asesoría de nuestros investigadores.</p>
-        </div>
-        <div class="linea-card reveal reveal-delay-1">
-          <div class="linea-num">03</div>
-          <h3 class="linea-title">Servicio Social</h3>
-          <p class="linea-desc">Cumple tu servicio social apoyando proyectos de investigación en biomecánica, morfología o educación en salud.</p>
-        </div>
-        <div class="linea-card reveal reveal-delay-2">
-          <div class="linea-num">04</div>
-          <h3 class="linea-title">Colaboración Externa</h3>
-          <p class="linea-desc">Para investigadores de otras instituciones interesados en proyectos conjuntos o intercambio académico.</p>
-        </div>
+    <div class="section-inner">
+      <div class="join-grid stagger">
+        {opciones.map((o, i) => (
+          <div class="linea-card">
+            <div class="linea-num">{String(i + 1).padStart(2, '0')}</div>
+            <h2 class="linea-title">{o.t}</h2>
+            <p class="linea-desc">{o.d}</p>
+          </div>
+        ))}
       </div>
 
-      <!-- Contacto -->
-      <div class="cta-banner reveal">
-        <p class="section-label" style="justify-content:center;">Contacto Directo</p>
-        <h2 class="cta-title" style="font-size:2rem;">¿Listo para sumarte?</h2>
-        <p class="cta-subtitle">Escríbenos indicando tu nombre, carrera, semestre y área de interés.</p>
+      <ol class="steps reveal">
+        <li><b>Escríbenos</b><span>Tu nombre, carrera, semestre y qué te interesa.</span></li>
+        <li><b>Platicamos</b><span>Te contamos cómo trabajamos y en qué proyecto encajas.</span></li>
+        <li><b>Empiezas</b><span>Entras a las capacitaciones y a tu primer proyecto.</span></li>
+      </ol>
+
+      <div class="cta-banner reveal r-scale" style="margin-top:4rem;">
+        <p class="section-label">Contacto directo</p>
+        <h2 class="cta-title">¿Listo para <em>sumarte?</em></h2>
+        <p class="cta-subtitle">Mándanos un correo (ya te dejamos la plantilla lista) o escríbenos por Instagram.</p>
         <div class="cta-actions">
-          <a href="mailto:giaf@uanl.mx" class="btn-primary">giaf@uanl.mx →</a>
-        </div>
-        <div class="cta-divider"><span>O SUSCRÍBETE AL BOLETÍN</span></div>
-        <div class="cta-form">
-          <input class="cta-input" type="email" placeholder="tucorreo@uanl.edu.mx" />
-          <a href="#" class="btn-primary" style="white-space:nowrap; padding:.75rem 1.25rem;">Suscribir</a>
+          <a href={`mailto:giaf@uanl.mx?subject=${asunto}&body=${cuerpo}`} class="btn-primary btn-white">Escribir a giaf@uanl.mx <span class="btn-arrow">→</span></a>
+          <a href="https://instagram.com/giaf.uanl" target="_blank" rel="noopener" class="btn-outline btn-ghost-light">DM en Instagram</a>
         </div>
       </div>
-
     </div>
   </section>
 
 </BaseLayout>
+
+<style>
+.join-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+.steps { list-style: none; counter-reset: s; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; margin-top: 4rem; position: relative; }
+.steps li { counter-increment: s; position: relative; padding-top: 3.5rem; }
+.steps li::before {
+  content: counter(s); position: absolute; top: 0; left: 0; width: 2.5rem; height: 2.5rem; border-radius: 50%;
+  display: grid; place-items: center; background: var(--blue); color: #fff; font-family: var(--mono); font-weight: 700; font-size: .9rem;
+  box-shadow: 0 0 0 6px var(--blue-pale);
+}
+.steps li:not(:last-child)::after { content: ''; position: absolute; top: 1.25rem; left: 3.5rem; right: -.5rem; height: 1.5px; background: repeating-linear-gradient(90deg, var(--border) 0 6px, transparent 6px 12px); }
+.steps b { display: block; font-family: var(--serif); font-size: 1.4rem; color: var(--navy); }
+.steps span { font-size: .9rem; color: var(--muted); }
+@media (max-width: 700px) {
+  .join-grid, .steps { grid-template-columns: 1fr; }
+  .steps li:not(:last-child)::after { display: none; }
+}
+</style>

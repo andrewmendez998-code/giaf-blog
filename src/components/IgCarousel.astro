@@ -1,0 +1,307 @@
+---
+/**
+ * Carrusel reutilizable estilo Instagram.
+ * Para una noticia nueva: <IgCarousel id="miNoticia" slides={[...]} />
+ * Cada slide: { src, alt, title, text }
+ */
+export interface Slide { src: string; alt: string; title: string; text: string; }
+export interface Props {
+  id: string;
+  slides: Slide[];
+  href?: string;          // si existe, la imagen lleva a la noticia completa
+  category?: string;      // etiqueta arriba a la izquierda
+  interval?: number;      // ms entre diapositivas
+  ratio?: string;         // relación de aspecto del marco (ej. '1400 / 787', '4 / 5')
+}
+const { id, slides, href, category, interval = 6000, ratio = '1400 / 787' } = Astro.props;
+const total = String(slides.length).padStart(2, '0');
+---
+<div class="igc" id={id} data-interval={interval} data-slides={JSON.stringify(slides.map(s => ({ title: s.title, text: s.text })))} role="region" aria-roledescription="carrusel" aria-label={category ? `Galería: ${category}` : 'Galería'} tabindex="0">
+  <div class="igc-glow" aria-hidden="true"></div>
+
+  <div class="igc-frame" style={`aspect-ratio:${ratio}`}>
+    <div class="igc-bars" aria-hidden="true">
+      {slides.map((_, i) => <span class="igc-bar"><i></i></span>)}
+    </div>
+
+    <div class="igc-track">
+      {slides.map((s, i) => (
+        <figure class="igc-slide" aria-hidden={i === 0 ? 'false' : 'true'}>
+          <img src={s.src} alt={s.alt} loading={i === 0 ? 'eager' : 'lazy'} decoding="async" draggable="false" />
+        </figure>
+      ))}
+    </div>
+
+    {href && <a href={href} class="igc-link" aria-label={`Leer noticia completa`}></a>}
+
+
+    <button class="igc-arrow igc-prev" aria-label="Diapositiva anterior" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <button class="igc-arrow igc-next" aria-label="Siguiente diapositiva" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+    </button>
+
+    <button class="igc-pause" type="button" aria-label="Pausar carrusel" aria-pressed="false">
+      <svg class="i-pause" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+      <svg class="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.9l10-6.5a1 1 0 0 0 0-1.7l-10-6.5A1 1 0 0 0 8 5.5z"/></svg>
+    </button>
+  </div>
+
+  <div class="igc-caption">
+    <span class="igc-counter"><b class="igc-n">01</b><span>/ {total}</span></span>
+    <div class="igc-text" aria-live="polite">
+      <p class="igc-title">{slides[0].title}</p>
+      <p class="igc-desc">{slides[0].text}</p>
+    </div>
+    <div class="igc-side">
+      <div class="igc-dots">
+        {slides.map((_, i) => (
+          <button class={`igc-dot ${i === 0 ? 'is-active' : ''}`} aria-label={`Ir a la diapositiva ${i + 1}`} type="button"></button>
+        ))}
+      </div>
+      {href && <a href={href} class="igc-more">Leer noticia completa <span aria-hidden="true">→</span></a>}
+    </div>
+  </div>
+</div>
+
+<style>
+.igc { position: relative; isolation: isolate; outline: none; }
+.igc:focus-visible .igc-frame { box-shadow: 0 0 0 3px var(--blue-lt), var(--shadow-lg); }
+
+.igc-glow {
+  position: absolute; inset: -8% -4%; z-index: -1; pointer-events: none;
+  background: radial-gradient(60% 60% at var(--gx, 30%) var(--gy, 35%), rgba(37,99,235,.22), transparent 70%);
+  filter: blur(40px);
+  transition: --gx .9s, --gy .9s, background .9s var(--ease-out);
+}
+
+.igc-frame {
+  position: relative; overflow: hidden; border-radius: 24px;
+  background: var(--navy);
+  box-shadow: var(--shadow-lg);
+  touch-action: pan-y;
+  user-select: none;
+}
+
+/* Barras tipo "stories" */
+.igc-bars { position: absolute; top: 14px; left: 16px; right: 16px; z-index: 6; display: flex; gap: 6px; }
+.igc-bar { flex: 1; height: 3px; border-radius: 99px; background: rgba(255,255,255,.3); overflow: hidden; }
+.igc-bar i { display: block; height: 100%; width: 100%; background: #fff; transform: scaleX(0); transform-origin: left; }
+.igc-bar.is-done i { transform: scaleX(1); }
+.igc-bar.is-active i { animation: igcFill var(--dur, 6000ms) linear forwards; }
+.igc.is-paused .igc-bar.is-active i { animation-play-state: paused; }
+@keyframes igcFill { to { transform: scaleX(1); } }
+
+.igc-track { display: flex; height: 100%; transition: transform .75s var(--ease-out); will-change: transform; }
+.igc.is-dragging .igc-track { transition: none; }
+.igc-slide { flex: 0 0 100%; height: 100%; overflow: hidden; margin: 0; }
+.igc-slide img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+  transform: scale(1.06); transition: transform 1.2s var(--ease-out), filter .8s;
+  filter: saturate(.85) brightness(.92);
+}
+.igc-slide.is-active img { transform: scale(1); filter: none; }
+
+.igc-link { position: absolute; inset: 0; z-index: 3; }
+
+.igc-chip {
+  position: absolute; top: 32px; left: 16px; z-index: 5;
+  font-family: var(--mono); font-size: .6rem; letter-spacing: .16em; text-transform: uppercase;
+  color: #fff; background: rgba(12,31,63,.45); border: 1px solid rgba(255,255,255,.3);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  padding: .35rem .8rem; border-radius: 99px; pointer-events: none;
+}
+
+.igc-arrow, .igc-pause {
+  position: absolute; z-index: 6; display: grid; place-items: center; cursor: pointer;
+  border: 1px solid rgba(255,255,255,.5); color: var(--navy);
+  background: rgba(255,255,255,.88); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  box-shadow: 0 8px 24px rgba(12,31,63,.2);
+  transition: transform .25s var(--ease-out), background .2s, color .2s, opacity .3s;
+}
+.igc-arrow { top: 50%; width: 52px; height: 52px; border-radius: 50%; transform: translateY(-50%); }
+.igc-arrow svg { width: 22px; height: 22px; }
+.igc-prev { left: 18px; } .igc-next { right: 18px; }
+.igc-arrow:active { transform: translateY(-50%) scale(.92); }
+.igc-pause { right: 16px; bottom: 16px; width: 38px; height: 38px; border-radius: 50%; }
+.igc-pause svg { width: 15px; height: 15px; }
+.igc-pause .i-play { display: none; }
+.igc.is-user-paused .igc-pause .i-play { display: block; }
+.igc.is-user-paused .igc-pause .i-pause { display: none; }
+
+@media (hover: hover) {
+  .igc-arrow { opacity: 0; }
+  .igc-prev { transform: translate(-8px, -50%); }
+  .igc-next { transform: translate(8px, -50%); }
+  .igc:hover .igc-arrow, .igc:focus-within .igc-arrow { opacity: 1; transform: translateY(-50%); }
+  .igc-arrow:hover, .igc-pause:hover { background: var(--blue); color: #fff; }
+  .igc:hover .igc-arrow:hover { transform: translateY(-50%) scale(1.08); }
+}
+
+.igc-caption { margin-top: 1.5rem; display: grid; grid-template-columns: auto 1fr auto; gap: 2rem; align-items: start; }
+.igc-counter { font-family: var(--serif); font-size: 1.7rem; line-height: 1; color: var(--border); display: flex; gap: .35rem; align-items: baseline; font-variant-numeric: tabular-nums; }
+.igc-counter b { color: var(--blue); font-weight: 600; }
+.igc-counter span { font-size: 1.1rem; }
+.igc-text { min-height: 5.2em; }
+.igc-title { font-family: var(--serif); font-weight: 600; font-size: 1.5rem; color: var(--navy); line-height: 1.25; margin-bottom: .35rem; }
+.igc-desc { font-size: .93rem; color: var(--muted); line-height: 1.7; max-width: 60ch; }
+.igc-text.is-out { animation: igcOut .22s ease forwards; }
+.igc-text.is-in > * { animation: igcIn .55s var(--ease-out) both; }
+.igc-text.is-in > *:nth-child(2) { animation-delay: .06s; }
+@keyframes igcOut { to { opacity: 0; transform: translateY(-6px); filter: blur(2px); } }
+@keyframes igcIn { from { opacity: 0; transform: translateY(10px); filter: blur(3px); } }
+
+.igc-side { display: flex; flex-direction: column; align-items: flex-end; gap: .9rem; padding-top: .45rem; }
+.igc-dots { display: flex; gap: .45rem; }
+.igc-dot { width: 8px; height: 8px; padding: 0; border: none; border-radius: 99px; background: var(--border); cursor: pointer; transition: width .4s var(--ease-out), background .3s; position: relative; }
+.igc-dot::before { content: ''; position: absolute; inset: -10px -4px; }
+.igc-dot.is-active { width: 28px; background: var(--blue); }
+.igc-more { font-size: .82rem; font-weight: 600; color: var(--blue); text-decoration: none; white-space: nowrap; }
+.igc-more span { display: inline-block; transition: transform .25s var(--ease-out); }
+.igc-more:hover span { transform: translateX(4px); }
+
+@media (max-width: 860px) {
+  .igc-caption { grid-template-columns: 1fr; gap: .75rem; }
+  .igc-counter { display: none; }
+  .igc-side { flex-direction: row; justify-content: space-between; align-items: center; order: -1; padding-top: 0; width: 100%; }
+  .igc-text { min-height: 0; }
+}
+@media (hover: none) and (max-width: 860px) {
+  .igc-arrow { display: none; }
+}
+@media (max-width: 560px) {
+  .igc-frame { border-radius: 16px; }
+  .igc-title { font-size: 1.2rem; }
+  .igc-desc { font-size: .87rem; }
+  .igc-chip { top: 26px; left: 10px; font-size: .52rem; }
+  .igc-bars { left: 10px; right: 10px; top: 10px; }
+  .igc-pause { width: 32px; height: 32px; right: 10px; bottom: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .igc-track, .igc-slide img { transition: none; }
+  .igc-slide img { transform: none; }
+}
+</style>
+
+<script>
+  function initIgCarousels() {
+    document.querySelectorAll<HTMLElement>('.igc').forEach((root) => {
+      if (root.dataset.ready) return;
+      root.dataset.ready = '1';
+
+      const track  = root.querySelector<HTMLElement>('.igc-track')!;
+      const frame  = root.querySelector<HTMLElement>('.igc-frame')!;
+      const slides = Array.from(root.querySelectorAll<HTMLElement>('.igc-slide'));
+      const bars   = Array.from(root.querySelectorAll<HTMLElement>('.igc-bar'));
+      const dots   = Array.from(root.querySelectorAll<HTMLButtonElement>('.igc-dot'));
+      const num    = root.querySelector<HTMLElement>('.igc-n');
+      const text   = root.querySelector<HTMLElement>('.igc-text');
+      const glow   = root.querySelector<HTMLElement>('.igc-glow');
+      const pauseBtn = root.querySelector<HTMLButtonElement>('.igc-pause');
+      const data: { title: string; text: string }[] = JSON.parse(root.dataset.slides || '[]');
+      const total = slides.length;
+      const interval = Number(root.dataset.interval) || 6000;
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const glowPos = [['28%','30%'],['72%','28%'],['55%','65%'],['30%','68%']];
+
+      root.style.setProperty('--dur', interval + 'ms');
+      let index = 0, timer = 0, hovered = false, visible = false, userPaused = reduce;
+
+      const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]!));
+
+      function paint(swapText: boolean) {
+        track.style.transform = `translate3d(${-index * 100}%,0,0)`;
+        slides.forEach((s, i) => { s.classList.toggle('is-active', i === index); s.setAttribute('aria-hidden', String(i !== index)); });
+        dots.forEach((d, i) => { d.classList.toggle('is-active', i === index); d.setAttribute('aria-current', String(i === index)); });
+        bars.forEach((b, i) => {
+          b.classList.remove('is-active');
+          b.classList.toggle('is-done', i < index);
+        });
+        void bars[index]?.offsetWidth; // reinicia la animación de la barra
+        bars[index]?.classList.add('is-active');
+        if (num) num.textContent = String(index + 1).padStart(2, '0');
+        const p = glowPos[index % glowPos.length];
+        glow?.style.setProperty('--gx', p[0]); glow?.style.setProperty('--gy', p[1]);
+
+        if (swapText && text && data[index]) {
+          text.classList.remove('is-in'); text.classList.add('is-out');
+          setTimeout(() => {
+            text.innerHTML = `<p class="igc-title">${esc(data[index].title)}</p><p class="igc-desc">${esc(data[index].text)}</p>`;
+            text.classList.remove('is-out'); void text.offsetWidth; text.classList.add('is-in');
+          }, 200);
+        }
+      }
+
+      function go(i: number) {
+        const next = ((i % total) + total) % total;
+        if (next === index) return;
+        index = next; paint(true); schedule();
+      }
+
+      function running() { return visible && !hovered && !userPaused && !document.hidden; }
+      function schedule() {
+        clearTimeout(timer);
+        root.classList.toggle('is-paused', !running());
+        if (running()) timer = window.setTimeout(() => go(index + 1), interval);
+      }
+
+      root.querySelector('.igc-next')?.addEventListener('click', (e) => { e.preventDefault(); go(index + 1); });
+      root.querySelector('.igc-prev')?.addEventListener('click', (e) => { e.preventDefault(); go(index - 1); });
+      dots.forEach((d, i) => d.addEventListener('click', () => go(i)));
+      pauseBtn?.addEventListener('click', (e) => {
+        e.preventDefault();
+        userPaused = !userPaused;
+        root.classList.toggle('is-user-paused', userPaused);
+        pauseBtn.setAttribute('aria-pressed', String(userPaused));
+        pauseBtn.setAttribute('aria-label', userPaused ? 'Reanudar carrusel' : 'Pausar carrusel');
+        schedule();
+      });
+      root.classList.toggle('is-user-paused', userPaused);
+
+      root.addEventListener('mouseenter', () => { hovered = true; schedule(); });
+      root.addEventListener('mouseleave', () => { hovered = false; schedule(); });
+      root.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') { e.preventDefault(); go(index + 1); }
+        if (e.key === 'ArrowLeft')  { e.preventDefault(); go(index - 1); }
+      });
+      document.addEventListener('visibilitychange', schedule);
+      new IntersectionObserver(([en]) => { visible = en.isIntersecting; schedule(); }, { threshold: .35 }).observe(root);
+
+      /* Arrastre / swipe que sigue al dedo */
+      let startX = 0, startY = 0, dx = 0, dragging = false, locked = false, moved = false;
+      frame.addEventListener('pointerdown', (e) => {
+        if ((e.target as HTMLElement).closest('button')) return;
+        dragging = true; locked = false; moved = false; dx = 0;
+        startX = e.clientX; startY = e.clientY;
+      });
+      frame.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const mx = e.clientX - startX, my = e.clientY - startY;
+        if (!locked) {
+          if (Math.abs(mx) < 6 && Math.abs(my) < 6) return;
+          if (Math.abs(my) > Math.abs(mx)) { dragging = false; return; }
+          locked = true; root.classList.add('is-dragging'); frame.setPointerCapture(e.pointerId);
+        }
+        moved = true;
+        dx = mx;
+        const edge = (index === 0 && dx > 0) || (index === total - 1 && dx < 0) ? 0.35 : 1;
+        track.style.transform = `translate3d(calc(${-index * 100}% + ${dx * edge}px),0,0)`;
+      });
+      const end = () => {
+        if (!dragging) return;
+        dragging = false; root.classList.remove('is-dragging');
+        const w = frame.clientWidth;
+        if (Math.abs(dx) > w * 0.18) go(index + (dx < 0 ? 1 : -1));
+        else paint(false);
+      };
+      frame.addEventListener('pointerup', end);
+      frame.addEventListener('pointercancel', end);
+      frame.addEventListener('click', (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+
+      paint(false);
+      schedule();
+    });
+  }
+  initIgCarousels();
+</script>
