@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://giaf-blog.vercel.app/sitemap.xml
+Sitemap: https://www.giaf.com.mx/sitemap.xml
