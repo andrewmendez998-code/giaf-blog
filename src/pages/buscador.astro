@@ -9,6 +9,14 @@ const chips = [
   { f: '5y', t: 'Últimos 5 años' },
   { f: 'es', t: 'En español' },
 ];
+const fuentes = [
+  { id: 'epmc', n: 'Europe PMC', d: 'Incluye todo PubMed y PMC, con citas y PDF de acceso abierto' },
+  { id: 'pm', n: 'PubMed', d: 'Directo de NCBI (MEDLINE), con su búsqueda por términos MeSH' },
+  { id: 'oa', n: 'OpenAlex', d: 'Más de 250 millones de trabajos de todas las áreas' },
+  { id: 'doaj', n: 'DOAJ', d: 'Revistas de acceso abierto, muchas latinoamericanas y en español' },
+  { id: 'cr', n: 'Crossref', d: 'Todo lo que tiene DOI' },
+  { id: 'ct', n: 'Ensayos registrados', d: 'ClinicalTrials.gov: ensayos clínicos en curso y terminados' },
+];
 const sugerencias = [
   'punción seca dolor miofascial',
   'ligamento cruzado anterior rehabilitación',
@@ -18,14 +26,14 @@ const sugerencias = [
   'manguito rotador fuerza',
 ];
 ---
-<BaseLayout title="Buscador científico · GIAF" description="Busca artículos científicos en PubMed, Europe PMC y OpenAlex: resúmenes, lo esencial de cada estudio, PDF gratis y citas APA o Vancouver en un clic.">
+<BaseLayout title="Buscador científico · GIAF" description="Busca artículos científicos en PubMed, Europe PMC, OpenAlex, DOAJ, Crossref y ClinicalTrials.gov: lo esencial de cada estudio en español, PDF gratis y citas APA o Vancouver en un clic.">
 
   <section class="bx-hero">
     <div class="bx-grid-bg" aria-hidden="true"></div>
     <div class="section-inner bx-hero-in">
       <p class="bx-kicker">Herramienta GIAF · gratis para todos</p>
       <h1 class="bx-h1">Buscador <em>científico</em></h1>
-      <p class="bx-lead">Más de 250 millones de artículos de PubMed, PMC y OpenAlex. Lee lo esencial de cada estudio, descarga el PDF y cita en APA o Vancouver en un clic.</p>
+      <p class="bx-lead">Seis bases de datos científicas en un solo lugar: PubMed, Europe PMC, OpenAlex, DOAJ, Crossref y ClinicalTrials.gov. Escribe en español, lee lo esencial de cada estudio, descarga el PDF y cita en APA o Vancouver en un clic. También puedes pegar un DOI o PMID.</p>
 
       <form id="bx-form" class="bx-search" role="search" autocomplete="off">
         <svg class="bx-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
@@ -37,8 +45,7 @@ const sugerencias = [
 
       <div class="bx-row">
         <div class="bx-seg" role="group" aria-label="Fuente">
-          <button type="button" data-src="epmc" aria-pressed="true">PubMed · Europe PMC</button>
-          <button type="button" data-src="oa" aria-pressed="false">OpenAlex</button>
+          {fuentes.map((f, i) => <button type="button" data-src={f.id} aria-pressed={i === 0 ? 'true' : 'false'} title={f.d}>{f.n}</button>)}
         </div>
         <button type="button" id="bx-pico-t" class="bx-ghost" aria-expanded="false" aria-controls="bx-pico">Constructor PICO</button>
         <button type="button" id="bx-saved-t" class="bx-ghost">★ Guardados <span id="bx-saved-n" class="bx-count">0</span></button>
@@ -77,8 +84,8 @@ const sugerencias = [
         </div>
 
         <div class="bx-feats">
-          <div><span class="bx-fnum">01</span><h3>Lo esencial primero</h3><p>Cada resultado muestra la conclusión del estudio y su dato clave, sin abrir el artículo.</p></div>
-          <div><span class="bx-fnum">02</span><h3>PDF cuando es gratis</h3><p>Si el artículo es de acceso abierto lo descargas directo. Si no, te llevamos a Google Scholar.</p></div>
+          <div><span class="bx-fnum">01</span><h3>Lo esencial, en español</h3><p>Cada resultado muestra la conclusión del estudio y su dato clave. Un clic y te lo traducimos.</p></div>
+          <div><span class="bx-fnum">02</span><h3>PDF cuando es gratis</h3><p>Revisamos cada DOI contra OpenAlex para encontrar la versión gratuita. Si no existe, te llevamos a Google Scholar.</p></div>
           <div><span class="bx-fnum">03</span><h3>Cita y exporta</h3><p>APA 7 o Vancouver al portapapeles, y RIS / BibTeX para Zotero o Mendeley.</p></div>
         </div>
 
@@ -91,6 +98,7 @@ const sugerencias = [
             <li><b>*</b> trunca palabras: <code>rehabilit*</code> encuentra rehabilitation, rehabilitative…</li>
             <li>Empieza por <b>revisiones sistemáticas y meta-análisis</b>: son la cima de la evidencia.</li>
             <li>Usa el <b>constructor PICO</b> para armar tu pregunta clínica paso a paso.</li>
+            <li>¿Ya tienes el artículo? Pega su <b>DOI</b> o <b>PMID</b> y sacas la cita al instante.</li>
           </ul>
         </details>
       </div>
@@ -149,7 +157,7 @@ const sugerencias = [
 .bx-go:hover { background: var(--blue-lt); }
 .bx-go:active { transform: scale(.97); }
 .bx-row { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-top: 1.1rem; }
-.bx-seg { display: inline-flex; background: rgba(255,255,255,.08); border: 1px solid rgba(156,192,255,.25); border-radius: 10px; padding: 3px; }
+.bx-seg { display: inline-flex; flex-wrap: wrap; gap: 2px; background: rgba(255,255,255,.08); border: 1px solid rgba(156,192,255,.25); border-radius: 10px; padding: 3px; }
 .bx-seg button { border: 0; background: transparent; color: rgba(255,255,255,.75); font: 600 .82rem var(--sans); padding: .5rem .85rem; border-radius: 8px; cursor: pointer; }
 .bx-seg button[aria-pressed="true"] { background: #fff; color: var(--navy); }
 .bx-ghost { border: 1px solid rgba(156,192,255,.35); background: transparent; color: #fff; font: 600 .82rem var(--sans); padding: .55rem .9rem; border-radius: 10px; cursor: pointer; transition: background .2s; }
@@ -193,6 +201,13 @@ const sugerencias = [
 .bx-badge.t-rct { background: var(--blue); color: #fff; }
 .bx-badge.t-oa { background: #e6f6ee; color: #146c43; }
 .bx-badge.t-pp { background: #fff4e0; color: #8a5300; }
+.bx-badge.t-st { background: #eef2ff; color: #3b3f99; }
+.bx-tr-note { display: block; margin-top: .4rem; font-size: .72rem; color: var(--muted); }
+.bx-tr-note button { border: 0; background: none; color: var(--blue); text-decoration: underline; cursor: pointer; font: inherit; padding: 0; }
+.bx-also { width: 100%; display: flex; flex-wrap: wrap; gap: .35rem .5rem; align-items: center; font-size: .78rem; }
+.bx-also a { color: var(--blue); border: 1px solid var(--border); background: #fff; border-radius: 99px; padding: .2rem .6rem; text-decoration: none; }
+.bx-also a:hover { border-color: var(--blue); }
+.bx-status .bx-na { width: 100%; font-size: .78rem; color: #8a5300; }
 .bx-yr { margin-left: auto; font-family: var(--mono); font-size: .78rem; color: var(--muted); }
 .bx-title { font-family: var(--serif); font-size: 1.42rem; line-height: 1.22; font-weight: 600; color: var(--navy); }
 .bx-title a { color: inherit; text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .3s var(--ease-out); }
@@ -285,49 +300,117 @@ type Au = { last: string; ini: string; first?: string };
 type Item = {
   id: string; src: string; title: string; authors: Au[]; journal: string; jabbr?: string; year?: string | number;
   vol?: string; issue?: string; pages?: string; doi?: string; pmid?: string; pmcid?: string; abs: string;
-  cites: number; kind: string; oa: boolean; pdf?: string | null; url: string; epmc?: string; preprint?: boolean;
+  cites: number; kind: string; oa: boolean; pdf?: string | null; full?: string | null; url: string; preprint?: boolean;
+  nct?: string; status?: string; esTr?: string; info?: string;
 };
+type Page = { total: number; items: Item[]; more: boolean };
 
 const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector(s) as T;
 const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
+const enc = encodeURIComponent;
 const ta = document.createElement('textarea');
 const decode = (s: string) => { ta.innerHTML = s; return ta.value; };
 const strip = (s: string) => decode(String(s || '').replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim();
 const YEAR = new Date().getFullYear();
 const PER = 20;
 
-// ───────── traducción de términos (español → inglés) ─────────
+// ───────── fuentes ─────────
+const NAME: Record<string, string> = { epmc: 'Europe PMC', pm: 'PubMed', oa: 'OpenAlex', doaj: 'DOAJ', cr: 'Crossref', ct: 'ClinicalTrials.gov' };
+/** Filtros y orden que cada fuente sí sabe aplicar. */
+const CAN: Record<string, { f: string[]; sort: string[] }> = {
+  epmc: { f: ['sr', 'ma', 'rct', 'rev', 'oa', '5y', 'es'], sort: ['rel', 'cit', 'new'] },
+  pm: { f: ['sr', 'ma', 'rct', 'rev', 'oa', '5y', 'es'], sort: ['rel', 'new'] },
+  oa: { f: ['sr', 'ma', 'rct', 'rev', 'oa', '5y', 'es'], sort: ['rel', 'cit', 'new'] },
+  doaj: { f: ['sr', 'ma', 'rct', 'oa', '5y', 'es'], sort: ['rel'] },
+  cr: { f: ['5y'], sort: ['rel', 'cit', 'new'] },
+  ct: { f: ['rct', '5y'], sort: ['rel', 'new'] },
+};
+const FALL: Record<string, string> = { epmc: 'pm', pm: 'epmc', oa: 'epmc', doaj: 'oa', cr: 'oa', ct: 'epmc' };
+const CHIP: Record<string, string> = { sr: 'Revisiones sistemáticas', ma: 'Meta-análisis', rct: 'Ensayos clínicos', rev: 'Revisiones', oa: 'Solo con PDF gratis', '5y': 'Últimos 5 años', es: 'En español' };
+
+// ───────── traducción de la búsqueda (español → inglés) ─────────
 const DIC: [string, string][] = Object.entries({
   'punción seca': 'dry needling', 'dolor miofascial': 'myofascial pain', 'punto gatillo': 'trigger point', 'puntos gatillo': 'trigger points',
   'ligamento cruzado anterior': 'anterior cruciate ligament', 'ligamento cruzado posterior': 'posterior cruciate ligament',
   'manguito rotador': 'rotator cuff', 'fascitis plantar': 'plantar fasciitis', 'esguince de tobillo': 'ankle sprain', 'tendón de aquiles': 'achilles tendon',
   'tendinopatía rotuliana': 'patellar tendinopathy', 'dolor lumbar': 'low back pain', 'lumbalgia': 'low back pain', 'cervicalgia': 'neck pain', 'dolor de cuello': 'neck pain',
-  'dolor de hombro': 'shoulder pain', 'dolor de rodilla': 'knee pain', 'dolor patelofemoral': 'patellofemoral pain', 'terapia manual': 'manual therapy',
+  'dolor de espalda': 'back pain', 'dolor de hombro': 'shoulder pain', 'dolor de rodilla': 'knee pain', 'dolor patelofemoral': 'patellofemoral pain', 'terapia manual': 'manual therapy',
   'vendaje neuromuscular': 'kinesio taping', 'suelo pélvico': 'pelvic floor', 'piso pélvico': 'pelvic floor', 'adulto mayor': 'older adults', 'adultos mayores': 'older adults',
   'accidente cerebrovascular': 'stroke', 'evento vascular cerebral': 'stroke', 'parálisis cerebral': 'cerebral palsy', 'lesión medular': 'spinal cord injury',
   'revisión sistemática': 'systematic review', 'metaanálisis': 'meta-analysis', 'meta-análisis': 'meta-analysis', 'ensayo clínico': 'clinical trial', 'ensayo controlado aleatorizado': 'randomized controlled trial',
   'calidad de vida': 'quality of life', 'rango de movimiento': 'range of motion', 'amplitud de movimiento': 'range of motion', 'entrenamiento de fuerza': 'strength training',
   'ejercicio excéntrico': 'eccentric exercise', 'ejercicio terapéutico': 'therapeutic exercise', 'control motor': 'motor control', 'dolor crónico': 'chronic pain', 'crónica': 'chronic', 'crónico': 'chronic', 'aguda': 'acute', 'agudo': 'acute',
   'tendinopatía': 'tendinopathy', 'fisioterapia': 'physiotherapy', 'rehabilitación': 'rehabilitation', 'ejercicio': 'exercise', 'ejercicios': 'exercise', 'fuerza': 'strength',
-  'hombro': 'shoulder', 'rodilla': 'knee', 'cadera': 'hip', 'tobillo': 'ankle', 'codo': 'elbow', 'muñeca': 'wrist', 'columna': 'spine', 'pie': 'foot', 'mano': 'hand', 'cuello': 'neck',
+  'hombro': 'shoulder', 'rodilla': 'knee', 'cadera': 'hip', 'tobillo': 'ankle', 'codo': 'elbow', 'muñeca': 'wrist', 'columna': 'spine', 'pie': 'foot', 'mano': 'hand', 'cuello': 'neck', 'espalda': 'back',
   'dolor': 'pain', 'lesión': 'injury', 'lesiones': 'injuries', 'deportistas': 'athletes', 'atletas': 'athletes', 'futbolistas': 'soccer players', 'corredores': 'runners', 'niños': 'children',
   'anatomía': 'anatomy', 'biomecánica': 'biomechanics', 'electroterapia': 'electrotherapy', 'ultrasonido': 'ultrasound', 'ecografía': 'ultrasound imaging', 'estiramiento': 'stretching', 'estiramientos': 'stretching',
   'propiocepción': 'proprioception', 'equilibrio': 'balance', 'marcha': 'gait', 'músculo': 'muscle', 'músculos': 'muscles', 'hipertrofia': 'hypertrophy', 'artrosis': 'osteoarthritis', 'osteoartritis': 'osteoarthritis',
-  'escoliosis': 'scoliosis', 'embarazo': 'pregnancy', 'isquiotibiales': 'hamstring', 'cuádriceps': 'quadriceps', 'menisco': 'meniscus', 'fractura': 'fracture', 'cirugía': 'surgery', 'postoperatorio': 'postoperative',
+  'escoliosis': 'scoliosis', 'embarazo': 'pregnancy', 'embarazadas': 'pregnant women', 'isquiotibiales': 'hamstring', 'cuádriceps': 'quadriceps', 'menisco': 'meniscus', 'fractura': 'fracture', 'cirugía': 'surgery', 'postoperatorio': 'postoperative',
   'vendaje': 'taping', 'masaje': 'massage', 'movilización': 'mobilization', 'manipulación': 'manipulation', 'calor': 'heat', 'frío': 'cryotherapy', 'crioterapia': 'cryotherapy', 'obesidad': 'obesity',
   'diabetes': 'diabetes', 'sarcopenia': 'sarcopenia', 'fatiga': 'fatigue', 'rendimiento': 'performance', 'prevención': 'prevention', 'tratamiento': 'treatment', 'eficacia': 'efficacy', 'efectividad': 'effectiveness',
   'mujeres': 'women', 'hombres': 'men', 'pacientes': 'patients', 'adultos': 'adults', 'jóvenes': 'young', 'sueño': 'sleep', 'respiratoria': 'respiratory', 'cardiaca': 'cardiac', 'cardíaca': 'cardiac',
 }).sort((a, b) => b[0].length - a[0].length);
 const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-const STOP = /\b(de|del|la|las|el|los|en|y|e|para|con|por|un|una|sobre|al|a)\b/g;
-function translate(q: string) {
-  let s = norm(q), hit = false;
-  for (const [es, en] of DIC) {
-    const re = new RegExp(`(^|[^a-z])${norm(es).replace(/[-]/g, '\\-')}(?=$|[^a-z])`, 'g');
-    if (re.test(s)) { hit = true; s = s.replace(re, `$1${en}`); }
-  }
-  if (!hit) return q;
-  return s.replace(/"([^"]*)"/g, (m) => m).replace(STOP, ' ').replace(/\s+/g, ' ').trim();
+const DIC_N = DIC.map(([es, en]) => [new RegExp(`(^|[^a-z])${norm(es).replace(/-/g, '\\-')}(?=$|[^a-z])`, 'g'), en] as const);
+const ES_STOP = /\b(de|del|la|las|el|los|en|y|e|para|con|por|un|una|sobre|al|a|sin|que|o|entre|como)\b/g;
+const EN_STOP = /\b(in|of|the|for|with|on|at|to|a|an|and|or|among|between|versus|vs)\b/g;
+const OP = /^(AND|OR|NOT)$/;
+/** Diccionario local: devuelve el texto traducido y si quedaron palabras sin traducir. */
+function dictPass(t: string) {
+  let s = norm(t), hit = false;
+  for (const [re, en] of DIC_N) { re.lastIndex = 0; if (re.test(s)) { hit = true; re.lastIndex = 0; s = s.replace(re, `$1${en}`); } }
+  const enWords = new Set(DIC.flatMap(([, en]) => en.split(/[\s-]+/)));
+  const left = s.replace(ES_STOP, ' ').split(/\s+/).filter((w) => w && !enWords.has(w));
+  const looksEs = hit || /[áéíóúñü¿¡]/i.test(t) || ES_STOP.test(norm(t));
+  ES_STOP.lastIndex = 0;
+  return { out: s.replace(ES_STOP, ' ').replace(/\s+/g, ' ').trim(), hit, looksEs, left: left.length };
+}
+const trCache = new Map<string, string>(Object.entries(JSON.parse(sessionStorage.getItem('giaf-tr') || '{}')));
+async function mymemory(text: string, pair: string, ms = 5000): Promise<string | null> {
+  const k = pair + '|' + text;
+  if (trCache.has(k)) return trCache.get(k)!;
+  try {
+    const r = await fetch(`https://api.mymemory.translated.net/get?langpair=${pair}&q=${enc(text)}`, { signal: AbortSignal.timeout(ms) });
+    const d = await r.json();
+    if (d.responseStatus !== 200 || d.quotaFinished) return null;
+    const out = decode(String(d.responseData?.translatedText || ''));
+    if (!out || /MYMEMORY WARNING|QUERY LENGTH LIMIT/i.test(out)) return null;
+    trCache.set(k, out);
+    try { sessionStorage.setItem('giaf-tr', JSON.stringify(Object.fromEntries([...trCache].slice(-150)))); } catch {}
+    return out;
+  } catch { return null; }
+}
+/** Traduce un fragmento de texto libre: diccionario primero; si quedan palabras en español, MyMemory. */
+async function trSeg(seg: string) {
+  const d = dictPass(seg);
+  if (!d.looksEs) return seg;
+  if (!d.left) return d.out;
+  const mt = await mymemory(seg, 'es|en');
+  if (!mt) return d.out;
+  return dictPass(mt).out.replace(EN_STOP, ' ').replace(/[.,;:¿?¡!]/g, ' ').replace(/\s+/g, ' ').trim() || d.out;
+}
+/** Traduce la búsqueda respetando "frases", (paréntesis), AND/OR/NOT y comodines *. */
+async function toEnglish(q: string) {
+  const parts = q.split(/("[^"]*"|\(|\)|\s+(?:AND|OR|NOT)\s+|\S*\*\S*)/).filter((x) => x !== '');
+  const out = await Promise.all(parts.map(async (p) => {
+    if (p === '(' || p === ')' || OP.test(p.trim())) return p;
+    if (p.includes('*')) return p.startsWith('"') ? p : norm(p);
+    if (p.startsWith('"')) return `"${await trSeg(p.slice(1, -1))}"`;
+    if (!p.trim()) return p;
+    const lead = p.match(/^\s*/)![0], tail = p.match(/\s*$/)![0];
+    return lead + (await trSeg(p.trim())) + tail;
+  }));
+  return out.join('').replace(/\s+/g, ' ').trim();
+}
+
+// ───────── DOI / PMID ─────────
+const DOI_RE = /^(?:https?:\/\/(?:dx\.)?doi\.org\/|doi:?\s*)?(10\.\d{4,9}\/\S+?)[.,]?$/i;
+const PMID_RE = /^(?:pmid:?\s*)?(\d{5,9})$/i;
+function idOf(q: string): { doi?: string; pmid?: string } | null {
+  const t = q.trim();
+  const d = t.match(DOI_RE); if (d) return { doi: decodeURIComponent(d[1]) };
+  const p = t.match(PMID_RE); if (p) return { pmid: p[1] };
+  return null;
 }
 
 // ───────── utilidades de texto ─────────
@@ -352,7 +435,12 @@ function sections(html: string): Sec[] {
   for (let i = 1; i < parts.length; i += 2) out.push({ h: parts[i].trim(), t: (parts[i + 1] || '').trim() });
   return out.filter((x) => x.t);
 }
-const sentences = (t: string) => t.match(/[^.!?]+(?:[.!?](?!\d)|$)+/g)?.map((x) => x.trim()).filter(Boolean) || [t];
+/** Divide en oraciones sin romper decimales (0.024), "vs." ni "et al.". */
+const sentences = (t: string) => {
+  const out = t.split(/(?<=[.!?])\s+(?=["'(\[]?[A-ZÁÉÍÓÚÑ0-9])/).map((x) => x.trim()).filter(Boolean);
+  for (let i = out.length - 2; i >= 0; i--) if (/\b(vs|et al|e\.g|i\.e|approx|Fig|No)\.$/i.test(out[i])) out.splice(i, 2, out[i] + ' ' + out[i + 1]);
+  return out.length ? out : [t];
+};
 function essence(secs: Sec[]) {
   const c = secs.find((x) => /conclu|interpret|implicat|significance/i.test(x.h));
   if (c) return c.t;
@@ -385,29 +473,35 @@ function kindOf(types: string[], title: string) {
 }
 const KIND: Record<string, [string, string]> = {
   ma: ['Meta-análisis', 't-hi'], sr: ['Revisión sistemática', 't-hi'], rct: ['Ensayo clínico aleatorizado', 't-rct'], ct: ['Ensayo clínico', 't-rct'],
-  rev: ['Revisión', ''], case: ['Reporte de caso', ''], pp: ['Preprint', 't-pp'], art: ['Artículo', ''],
+  rev: ['Revisión', ''], case: ['Reporte de caso', ''], pp: ['Preprint', 't-pp'], art: ['Artículo', ''], reg: ['Ensayo registrado', 't-rct'],
 };
+const ST_ES: Record<string, string> = {
+  RECRUITING: 'Reclutando', NOT_YET_RECRUITING: 'Aún no recluta', ACTIVE_NOT_RECRUITING: 'Activo, ya no recluta', COMPLETED: 'Terminado', TERMINATED: 'Suspendido definitivamente',
+  WITHDRAWN: 'Retirado', SUSPENDED: 'Suspendido', ENROLLING_BY_INVITATION: 'Por invitación', UNKNOWN: 'Estado desconocido',
+};
+const hy = (s: string) => s.replace(/[‐‑‒–]/g, '-');
 function splitName(n: string): Au {
-  const p = n.trim().split(/\s+/); const last = p.pop() || '';
-  return { last, ini: p.map((x) => x[0]).join('').toUpperCase(), first: p.join(' ') };
+  const p = hy(n).trim().split(/\s+/); const last = p.pop() || '';
+  return { last, ini: p.map((x) => x.split('-').map((y) => y[0]).join('')).join('').toUpperCase(), first: p.join(' ') };
 }
 
-// ───────── normalizar resultados ─────────
+// ───────── normalizar resultados por fuente ─────────
 function fromEPMC(r: any): Item {
-  const authors: Au[] = (r.authorList?.author || []).map((a: any) => ({ last: a.lastName || a.collectiveName || a.fullName || '', ini: (a.initials || '').replace(/[^A-Za-z]/g, ''), first: a.firstName }));
+  const authors: Au[] = (r.authorList?.author || []).map((a: any) => ({ last: hy(a.lastName || a.collectiveName || a.fullName || ''), ini: (a.initials || '').replace(/[^A-Za-z]/g, ''), first: a.firstName }));
   if (!authors.length && r.authorString) r.authorString.replace(/\.$/, '').split(', ').forEach((s: string) => { const m = s.split(' '); authors.push({ last: m.slice(0, -1).join(' ') || s, ini: m.length > 1 ? m[m.length - 1] : '' }); });
   const ji = r.journalInfo || {};
   const ft: any[] = r.fullTextUrlList?.fullTextUrl || [];
   let pdf = (ft.find((u) => u.documentStyle === 'pdf' && u.availabilityCode === 'OA') || ft.find((u) => u.documentStyle === 'pdf' && u.availabilityCode === 'F'))?.url || null;
   if (!pdf && r.pmcid && r.isOpenAccess === 'Y') pdf = `https://europepmc.org/articles/${r.pmcid}?pdf=render`;
+  const full = r.pmcid && r.inPMC === 'Y' ? `https://pmc.ncbi.nlm.nih.gov/articles/${r.pmcid}/` : (ft.find((u) => u.availabilityCode === 'OA' || u.availabilityCode === 'F')?.url || null);
   const title = strip(r.title || '');
   const epmc = `https://europepmc.org/article/${r.source}/${r.id}`;
   return {
     id: 'E' + r.source + r.id, src: 'Europe PMC', title, authors,
     journal: ji.journal?.title || r.bookOrReportDetails?.publisher || (r.source === 'PPR' ? 'Preprint' : ''), jabbr: ji.journal?.isoabbreviation || ji.journal?.medlineAbbreviation,
     year: r.pubYear, vol: ji.volume, issue: ji.issue, pages: r.pageInfo, doi: r.doi, pmid: r.pmid, pmcid: r.pmcid, abs: r.abstractText || '',
-    cites: r.citedByCount || 0, kind: kindOf(r.pubTypeList?.pubType || [], title), oa: r.isOpenAccess === 'Y' || !!pdf, pdf,
-    url: r.pmid ? `https://pubmed.ncbi.nlm.nih.gov/${r.pmid}/` : r.doi ? `https://doi.org/${r.doi}` : epmc, epmc, preprint: r.source === 'PPR',
+    cites: r.citedByCount ?? -1, kind: kindOf(r.pubTypeList?.pubType || [], title), oa: r.isOpenAccess === 'Y' || !!pdf, pdf, full,
+    url: r.pmid ? `https://pubmed.ncbi.nlm.nih.gov/${r.pmid}/` : r.doi ? `https://doi.org/${r.doi}` : epmc, preprint: r.source === 'PPR',
   };
 }
 function fromOA(w: any): Item {
@@ -415,61 +509,271 @@ function fromOA(w: any): Item {
   const doi = w.doi ? w.doi.replace('https://doi.org/', '') : '';
   const pmid = w.ids?.pmid ? String(w.ids.pmid).split('/').pop() : '';
   const pmcid = w.ids?.pmcid ? String(w.ids.pmcid).split('/').pop() : '';
-  const pdf = w.best_oa_location?.pdf_url || (pmcid ? `https://europepmc.org/articles/${pmcid}?pdf=render` : null);
+  const pdf = w.best_oa_location?.pdf_url || null;
   const title = strip(w.display_name || w.title || '');
   return {
     id: 'O' + String(w.id).split('/').pop(), src: 'OpenAlex', title, authors: (w.authorships || []).map((a: any) => splitName(a.author?.display_name || '')),
     journal: pl.source?.display_name || '', year: w.publication_year, vol: b.volume, issue: b.issue,
     pages: b.first_page ? b.first_page + (b.last_page && b.last_page !== b.first_page ? '-' + b.last_page : '') : '',
-    doi, pmid, pmcid, abs: invert(w.abstract_inverted_index), cites: w.cited_by_count || 0, kind: kindOf([w.type || ''], title),
-    oa: !!w.open_access?.is_oa, pdf, url: doi ? `https://doi.org/${doi}` : pl.landing_page_url || w.id, preprint: w.type === 'preprint',
+    doi, pmid, pmcid, abs: invert(w.abstract_inverted_index), cites: w.cited_by_count ?? -1, kind: kindOf([w.type || ''], title),
+    oa: !!w.open_access?.is_oa, pdf, full: pmcid ? `https://pmc.ncbi.nlm.nih.gov/articles/${pmcid}/` : w.open_access?.oa_url || null,
+    url: doi ? `https://doi.org/${doi}` : pl.landing_page_url || w.id, preprint: w.type === 'preprint',
+  };
+}
+const tx = (el: Element | null | undefined, sel: string) => el?.querySelector(sel)?.textContent?.trim() || '';
+function fromPM(a: Element): Item {
+  const pmid = tx(a, 'MedlineCitation > PMID');
+  const art = a.querySelector('Article');
+  const title = (tx(art, 'ArticleTitle') || tx(art, 'VernacularTitle')).replace(/^\[|\]\.?$/g, '');
+  const authors: Au[] = [...(art?.querySelectorAll('AuthorList > Author') || [])].map((x) => ({
+    last: hy(tx(x, 'LastName') || tx(x, 'CollectiveName')), ini: tx(x, 'Initials'), first: tx(x, 'ForeName'),
+  })).filter((x) => x.last);
+  const abs = [...(art?.querySelectorAll('Abstract > AbstractText') || [])].map((x) => {
+    const l = x.getAttribute('Label');
+    return `<p>${l ? `<b>${esc(l.charAt(0) + l.slice(1).toLowerCase())}</b>: ` : ''}${esc(x.textContent || '')}</p>`;
+  }).join('');
+  const ji = art?.querySelector('Journal');
+  const year = tx(ji, 'PubDate > Year') || (tx(ji, 'PubDate > MedlineDate').match(/\d{4}/)?.[0] ?? '') || tx(art, 'ArticleDate > Year');
+  const ids = a.querySelector('PubmedData > ArticleIdList');
+  const doi = tx(ids, 'ArticleId[IdType="doi"]') || tx(art, 'ELocationID[EIdType="doi"]');
+  const pmcid = tx(ids, 'ArticleId[IdType="pmc"]');
+  const types = [...(art?.querySelectorAll('PublicationTypeList > PublicationType') || [])].map((x) => x.textContent || '');
+  return {
+    id: 'P' + pmid, src: 'PubMed', title, authors, journal: tx(ji, 'Title'), jabbr: tx(ji, 'ISOAbbreviation'), year,
+    vol: tx(ji, 'JournalIssue > Volume'), issue: tx(ji, 'JournalIssue > Issue'), pages: tx(art, 'Pagination > MedlinePgn'), doi, pmid, pmcid, abs,
+    cites: -1, kind: kindOf(types, title), oa: !!pmcid, pdf: null, full: pmcid ? `https://pmc.ncbi.nlm.nih.gov/articles/${pmcid}/` : null,
+    url: `https://pubmed.ncbi.nlm.nih.gov/${pmid}/`, preprint: types.some((t) => /preprint/i.test(t)),
+  };
+}
+function fromDOAJ(r: any): Item {
+  const b = r.bibjson || {};
+  const doi = (b.identifier || []).find((x: any) => String(x.type).toLowerCase() === 'doi')?.id?.replace(/^https?:\/\/(dx\.)?doi\.org\//, '') || '';
+  const link = (b.link || []).find((x: any) => x.type === 'fulltext');
+  const title = strip(b.title || '');
+  return {
+    id: 'D' + r.id, src: 'DOAJ', title, authors: (b.author || []).map((a: any) => splitName(a.name || '')).filter((a: Au) => a.last),
+    journal: b.journal?.title || '', year: b.year, vol: b.journal?.volume, issue: b.journal?.number,
+    pages: b.start_page ? b.start_page + (b.end_page && b.end_page !== b.start_page ? '-' + b.end_page : '') : '',
+    doi, abs: b.abstract || '', cites: -1, kind: kindOf([], title), oa: true,
+    pdf: link && /pdf/i.test(link.content_type || '') ? link.url : null, full: link?.url || null,
+    url: doi ? `https://doi.org/${doi}` : link?.url || `https://doaj.org/article/${r.id}`,
+  };
+}
+function fromCR(w: any): Item {
+  const dp = (w.published || w.issued || w['published-print'] || w['published-online'] || {})['date-parts']?.[0] || [];
+  const title = strip((w.title || [])[0] || '');
+  const abs = String(w.abstract || '')
+    .replace(/<jats:title>([^<]{2,60}?)<\/jats:title>/gi, '<p><b>$1</b>: ').replace(/<\/?jats:[^>]+>/gi, (m) => (/<\/jats:p>|<jats:p/i.test(m) ? '\n' : ''));
+  return {
+    id: 'C' + w.DOI, src: 'Crossref', title,
+    authors: (w.author || []).map((a: any) => ({ last: hy(a.family || a.name || ''), ini: String(a.given || '').split(/[\s.-]+/).filter(Boolean).map((x: string) => x[0]).join('').toUpperCase(), first: a.given })).filter((a: Au) => a.last),
+    journal: (w['container-title'] || [])[0] || w.publisher || '', jabbr: (w['short-container-title'] || [])[0], year: dp[0], vol: w.volume, issue: w.issue, pages: w.page,
+    doi: w.DOI, abs, cites: w['is-referenced-by-count'] ?? -1, kind: kindOf([w.type || '', w.subtype || ''], title), oa: false, pdf: null, full: null,
+    url: `https://doi.org/${w.DOI}`, preprint: w.type === 'posted-content',
+  };
+}
+function fromCT(st: any): Item {
+  const p = st.protocolSection || {};
+  const nct = p.identificationModule?.nctId || '';
+  const title = p.identificationModule?.officialTitle || p.identificationModule?.briefTitle || '';
+  const sponsor = p.sponsorCollaboratorsModule?.leadSponsor?.name || '';
+  const date = p.statusModule?.startDateStruct?.date || '';
+  const conds = (p.conditionsModule?.conditions || []).join(', ');
+  const phases = (p.designModule?.phases || []).filter((x: string) => x !== 'NA').join(', ').replace(/PHASE/g, 'Fase ');
+  const summary = p.descriptionModule?.briefSummary || '';
+  const n = p.designModule?.enrollmentInfo?.count;
+  const extra = [conds && `Condición: ${conds}.`, n && `Participantes: ${n}.`, phases && `${phases}.`].filter(Boolean).join(' ');
+  return {
+    id: 'T' + nct, src: 'ClinicalTrials.gov', title, authors: sponsor ? [{ last: sponsor, ini: '' }] : [], journal: 'ClinicalTrials.gov', year: date.slice(0, 4),
+    abs: summary, info: extra, cites: -1, kind: 'reg', oa: !!st.hasResults, pdf: null,
+    full: st.hasResults ? `https://clinicaltrials.gov/study/${nct}?tab=results` : null, url: `https://clinicaltrials.gov/study/${nct}`,
+    nct, status: p.statusModule?.overallStatus,
   };
 }
 
 // ───────── estado ─────────
-const S = { q: '', qx: '', src: 'epmc', f: new Set<string>(), sort: 'rel', y0: '', y1: '', tr: true, cursor: '*', page: 1, total: 0, shown: 0, ctl: null as AbortController | null };
+const S = {
+  q: '', qx: '', id: null as null | { doi?: string; pmid?: string }, src: 'epmc', f: new Set<string>(), sort: 'rel', y0: '', y1: '', tr: true,
+  cursor: '*', token: '', page: 1, total: 0, shown: 0, ctl: null as AbortController | null, seq: 0,
+};
 const store = new Map<string, Item>();
 let saved: Record<string, Item> = {};
 try { saved = JSON.parse(localStorage.getItem('giaf-guardados') || '{}') || {}; } catch { saved = {}; }
 const persist = () => { try { localStorage.setItem('giaf-guardados', JSON.stringify(saved)); } catch {} $('#bx-saved-n').textContent = String(Object.keys(saved).length); };
 persist();
 
+const has = (f: string) => S.f.has(f) && CAN[S.src].f.includes(f);
 function years(): [string, string] {
   let y0 = S.y0, y1 = S.y1;
-  if (!y0 && !y1 && S.f.has('5y')) y0 = String(YEAR - 4);
+  if (!y0 && !y1 && has('5y')) y0 = String(YEAR - 4);
   return [y0, y1];
 }
+const sortOf = () => (CAN[S.src].sort.includes(S.sort) ? S.sort : 'rel');
 
-function urlEPMC() {
-  let q = `(${S.qx})`;
-  const ty: string[] = [];
-  if (S.f.has('sr')) ty.push('PUB_TYPE:"systematic-review" OR TITLE:"systematic review"');
-  if (S.f.has('ma')) ty.push('PUB_TYPE:"meta-analysis" OR TITLE:"meta-analysis"');
-  if (S.f.has('rct')) ty.push('PUB_TYPE:"randomized controlled trial" OR TITLE:"randomized controlled" OR TITLE:"randomised controlled"');
-  if (S.f.has('rev')) ty.push('PUB_TYPE:"review"');
-  if (ty.length) q += ` AND (${ty.join(' OR ')})`;
-  if (S.f.has('oa')) q += ' AND OPEN_ACCESS:y';
-  if (S.f.has('es')) q += ' AND LANG:spa';
-  const [y0, y1] = years();
-  if (y0 || y1) q += ` AND PUB_YEAR:[${y0 || 1800} TO ${y1 || YEAR}]`;
-  const sort = S.sort === 'cit' ? '&sort=CITED%20desc' : S.sort === 'new' ? '&sort=P_PDATE_D%20desc' : '';
-  return `https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=${encodeURIComponent(q)}&format=json&resultType=core&pageSize=${PER}&cursorMark=${encodeURIComponent(S.cursor)}${sort}`;
+async function getJSON(u: string, signal: AbortSignal) {
+  const r = await fetch(u, { signal });
+  if (!r.ok) throw new Error(String(r.status));
+  return r.json();
 }
-function urlOA() {
+
+// Europe PMC
+async function pageEPMC(signal: AbortSignal): Promise<Page> {
+  let q: string;
+  if (S.id) q = S.id.doi ? `DOI:"${S.id.doi}"` : `EXT_ID:${S.id.pmid} AND SRC:MED`;
+  else {
+    q = `(${S.qx})`;
+    const ty: string[] = [];
+    if (has('sr')) ty.push('PUB_TYPE:"systematic-review" OR TITLE:"systematic review"');
+    if (has('ma')) ty.push('PUB_TYPE:"meta-analysis" OR TITLE:"meta-analysis"');
+    if (has('rct')) ty.push('PUB_TYPE:"randomized controlled trial" OR TITLE:"randomized controlled" OR TITLE:"randomised controlled"');
+    if (has('rev')) ty.push('PUB_TYPE:"review"');
+    if (ty.length) q += ` AND (${ty.join(' OR ')})`;
+    if (has('oa')) q += ' AND OPEN_ACCESS:y';
+    if (has('es')) q += ' AND LANG:spa';
+    const [y0, y1] = years();
+    if (y0 || y1) q += ` AND PUB_YEAR:[${y0 || 1800} TO ${y1 || YEAR}]`;
+  }
+  const so = sortOf(), sort = so === 'cit' ? '&sort=CITED%20desc' : so === 'new' ? '&sort=P_PDATE_D%20desc' : '';
+  const d = await getJSON(`https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=${enc(q)}&format=json&resultType=core&pageSize=${PER}&cursorMark=${enc(S.cursor)}${sort}`, signal);
+  const items = (d.resultList?.result || []).map(fromEPMC);
+  const prev = S.cursor; S.cursor = d.nextCursorMark || '';
+  return { total: d.hitCount || 0, items, more: !!S.cursor && S.cursor !== prev };
+}
+// PubMed (NCBI E-utilities)
+const EU = 'https://eutils.ncbi.nlm.nih.gov/entrez/eutils';
+async function pagePM(signal: AbortSignal): Promise<Page> {
+  let term: string;
+  if (S.id) term = S.id.doi ? `${S.id.doi}[doi]` : `${S.id.pmid}[uid]`;
+  else {
+    term = `(${S.qx})`;
+    const ty: string[] = [];
+    if (has('sr')) ty.push('systematic review[pt]');
+    if (has('ma')) ty.push('meta-analysis[pt]');
+    if (has('rct')) ty.push('randomized controlled trial[pt]');
+    if (has('rev')) ty.push('review[pt]');
+    if (ty.length) term += ` AND (${ty.join(' OR ')})`;
+    if (has('oa')) term += ' AND free full text[sb]';
+    if (has('es')) term += ' AND spanish[la]';
+    const [y0, y1] = years();
+    if (y0 || y1) term += ` AND ("${y0 || 1800}"[dp] : "${y1 || YEAR}"[dp])`;
+  }
+  const sort = sortOf() === 'new' ? '&sort=pub_date' : '';
+  const es = await getJSON(`${EU}/esearch.fcgi?db=pubmed&retmode=json&retmax=${PER}&retstart=${(S.page - 1) * PER}&term=${enc(term)}${sort}`, signal);
+  const ids: string[] = es.esearchresult?.idlist || [];
+  const total = +(es.esearchresult?.count || 0);
+  if (!ids.length) return { total, items: [], more: false };
+  const r = await fetch(`${EU}/efetch.fcgi?db=pubmed&retmode=xml&id=${ids.join(',')}`, { signal });
+  if (!r.ok) throw new Error(String(r.status));
+  const doc = new DOMParser().parseFromString(await r.text(), 'text/xml');
+  const byId = new Map([...doc.querySelectorAll('PubmedArticle')].map((a) => { const it = fromPM(a); return [it.pmid!, it] as const; }));
+  S.page++;
+  return { total, items: ids.map((i) => byId.get(i)).filter(Boolean) as Item[], more: S.shown + ids.length < total };
+}
+// OpenAlex
+async function pageOA(signal: AbortSignal): Promise<Page> {
   const f: string[] = [];
-  const ty: string[] = [];
-  if (S.f.has('sr')) ty.push('systematic review');
-  if (S.f.has('ma')) ty.push('meta-analysis');
-  if (S.f.has('rct')) ty.push('randomized controlled trial');
-  if (ty.length) f.push('title.search:' + ty.map((t) => `"${t}"`).join('|'));
-  if (S.f.has('rev')) f.push('type:review');
-  if (S.f.has('oa')) f.push('is_oa:true');
-  if (S.f.has('es')) f.push('language:es');
-  const [y0, y1] = years();
-  if (y0 || y1) f.push(`publication_year:${y0 || 1800}-${y1 || YEAR}`);
-  const sort = S.sort === 'cit' ? '&sort=cited_by_count:desc' : S.sort === 'new' ? '&sort=publication_date:desc' : '';
+  let search = S.qx;
+  if (S.id) { search = ''; f.push(S.id.doi ? `doi:https://doi.org/${S.id.doi}` : `ids.pmid:${S.id.pmid}`); }
+  else {
+    const ty: string[] = [];
+    if (has('sr')) ty.push('systematic review');
+    if (has('ma')) ty.push('meta-analysis');
+    if (has('rct')) ty.push('randomized controlled trial');
+    if (ty.length) f.push('title.search:' + ty.map((t) => `"${t}"`).join('|'));
+    if (has('rev')) f.push('type:review');
+    if (has('oa')) f.push('is_oa:true');
+    if (has('es')) f.push('language:es');
+    const [y0, y1] = years();
+    if (y0 || y1) f.push(`publication_year:${y0 || 1800}-${y1 || YEAR}`);
+  }
+  const so = sortOf(), sort = so === 'cit' ? '&sort=cited_by_count:desc' : so === 'new' ? '&sort=publication_date:desc' : '';
   const sel = 'id,doi,display_name,publication_year,authorships,primary_location,biblio,ids,abstract_inverted_index,cited_by_count,type,open_access,best_oa_location';
-  return `https://api.openalex.org/works?search=${encodeURIComponent(S.qx)}&per-page=${PER}&page=${S.page}&select=${sel}${f.length ? '&filter=' + encodeURIComponent(f.join(',')) : ''}${sort}`;
+  const d = await getJSON(`https://api.openalex.org/works?${search ? 'search=' + enc(search) + '&' : ''}per-page=${PER}&page=${S.page}&select=${sel}${f.length ? '&filter=' + enc(f.join(',')) : ''}${sort}`, signal);
+  S.page++;
+  const total = d.meta?.count || 0;
+  return { total, items: (d.results || []).map(fromOA), more: S.shown + (d.results || []).length < Math.min(total, 10000) };
+}
+// DOAJ
+async function pageDOAJ(signal: AbortSignal): Promise<Page> {
+  let q: string;
+  if (S.id) q = S.id.doi ? `bibjson.identifier.id:"${S.id.doi}"` : `"${S.id.pmid}"`;
+  else {
+    q = `(${S.qx})`;
+    const ty: string[] = [];
+    if (has('sr')) ty.push('bibjson.title:"systematic review"');
+    if (has('ma')) ty.push('bibjson.title:"meta-analysis"');
+    if (has('rct')) ty.push('bibjson.title:"randomized" OR bibjson.title:"randomised" OR bibjson.title:"aleatorizado"');
+    if (ty.length) q += ` AND (${ty.join(' OR ')})`;
+    if (has('es')) q += ' AND bibjson.journal.language:ES';
+    const [y0, y1] = years();
+    if (y0 || y1) q += ` AND bibjson.year:[${y0 || 1800} TO ${y1 || YEAR}]`;
+  }
+  const d = await getJSON(`https://doaj.org/api/search/articles/${enc(q)}?page=${S.page}&pageSize=${PER}`, signal);
+  S.page++;
+  const total = d.total || 0;
+  return { total, items: (d.results || []).map(fromDOAJ), more: S.shown + (d.results || []).length < Math.min(total, 1000) };
+}
+// Crossref
+async function pageCR(signal: AbortSignal): Promise<Page> {
+  if (S.id) {
+    if (!S.id.doi) return { total: 0, items: [], more: false };
+    const r = await fetch(`https://api.crossref.org/works/${enc(S.id.doi)}`, { signal });
+    if (r.status === 404) return { total: 0, items: [], more: false };
+    if (!r.ok) throw new Error(String(r.status));
+    return { total: 1, items: [fromCR((await r.json()).message)], more: false };
+  }
+  const f = ['type:journal-article'];
+  const [y0, y1] = years();
+  if (y0) f.push(`from-pub-date:${y0}`);
+  if (y1) f.push(`until-pub-date:${y1}`);
+  const so = sortOf(), sort = so === 'cit' ? '&sort=is-referenced-by-count&order=desc' : so === 'new' ? '&sort=published&order=desc' : '';
+  const sel = 'DOI,title,author,container-title,short-container-title,published,issued,volume,issue,page,abstract,is-referenced-by-count,type,publisher';
+  const d = await getJSON(`https://api.crossref.org/works?query.bibliographic=${enc(S.qx)}&rows=${PER}&offset=${(S.page - 1) * PER}&filter=${f.join(',')}&select=${sel}${sort}`, signal);
+  S.page++;
+  const total = d.message?.['total-results'] || 0;
+  return { total, items: (d.message?.items || []).map(fromCR), more: S.shown + PER < Math.min(total, 10000) };
+}
+// ClinicalTrials.gov
+async function pageCT(signal: AbortSignal): Promise<Page> {
+  const adv: string[] = [];
+  if (has('rct')) adv.push('AREA[DesignAllocation]RANDOMIZED');
+  const [y0, y1] = years();
+  if (y0 || y1) adv.push(`AREA[StartDate]RANGE[${y0 ? y0 + '-01-01' : 'MIN'},${y1 ? y1 + '-12-31' : 'MAX'}]`);
+  const fields = 'NCTId,BriefTitle,OfficialTitle,OverallStatus,StartDate,BriefSummary,LeadSponsorName,Phase,StudyType,HasResults,Condition,EnrollmentCount';
+  const u = `https://clinicaltrials.gov/api/v2/studies?query.term=${enc(S.id ? S.q : S.qx)}&pageSize=${PER}&countTotal=true&fields=${fields}`
+    + (adv.length ? `&filter.advanced=${enc(adv.join(' AND '))}` : '') + (sortOf() === 'new' ? '&sort=StartDate:desc' : '') + (S.token ? `&pageToken=${S.token}` : '');
+  const d = await getJSON(u, signal);
+  S.token = d.nextPageToken || '';
+  return { total: d.totalCount ?? S.total, items: (d.studies || []).map(fromCT), more: !!S.token };
+}
+const PAGE: Record<string, (s: AbortSignal) => Promise<Page>> = { epmc: pageEPMC, pm: pagePM, oa: pageOA, doaj: pageDOAJ, cr: pageCR, ct: pageCT };
+
+/** Completa PDF gratis y número de citas buscando los DOI en OpenAlex (una sola petición). */
+async function enrich(items: Item[], seq: number) {
+  const need = items.filter((it) => it.doi && !/[,|]/.test(it.doi) && (!it.pdf || it.cites < 0));
+  if (!need.length) return;
+  const dois = [...new Set(need.map((i) => i.doi!.toLowerCase()))].slice(0, 50);
+  try {
+    const d = await getJSON(`https://api.openalex.org/works?filter=doi:${dois.map(enc).join('|')}&per-page=50&select=doi,cited_by_count,best_oa_location,open_access,ids`, AbortSignal.timeout(10000));
+    if (seq !== S.seq) return;
+    const by = new Map<string, any>((d.results || []).map((w: any) => [String(w.doi || '').replace('https://doi.org/', '').toLowerCase(), w]));
+    for (const it of need) {
+      const w = by.get(it.doi!.toLowerCase()); if (!w) continue;
+      let ch = false;
+      if (!it.pdf && w.best_oa_location?.pdf_url) { it.pdf = w.best_oa_location.pdf_url; ch = true; }
+      if (!it.full && w.open_access?.oa_url) { it.full = w.open_access.oa_url; ch = true; }
+      if (w.open_access?.is_oa && !it.oa) { it.oa = true; ch = true; }
+      if (it.cites < 0 && typeof w.cited_by_count === 'number') { it.cites = w.cited_by_count; ch = true; }
+      if (ch) repaint(it);
+    }
+  } catch { /* sin enriquecer: el resultado sigue sirviendo */ }
+}
+function repaint(it: Item) {
+  const el = results.querySelector<HTMLElement>(`.bx-card[data-id="${CSS.escape(it.id)}"]`);
+  if (!el) return;
+  const open = el.querySelector('details')?.hasAttribute('open');
+  el.outerHTML = card(it, 0, true);
+  if (open) results.querySelector(`.bx-card[data-id="${CSS.escape(it.id)}"] details`)?.setAttribute('open', '');
 }
 
 // ───────── render ─────────
@@ -481,30 +785,38 @@ function authLine(a: Au[]) {
   const n = a.slice(0, 3).map((x) => `${x.last} ${x.ini}`.trim()).join(', ');
   return a.length > 3 ? `${n} y ${a.length - 3} más` : n;
 }
-function card(it: Item, i: number) {
+function card(it: Item, i: number, still = false) {
   const secs = sections(it.abs);
-  const ess = secs.length ? essence(secs) : '';
-  const key = secs.length ? keyResult(secs) : '';
+  const ess = !secs.length ? '' : it.kind === 'reg' ? sentences(secs.map((x) => x.t).join(' ')).slice(0, 2).join(' ') : essence(secs);
+  const key = it.kind === 'reg' ? it.info || '' : secs.length ? keyResult(secs) : '';
   const [kl, kc] = KIND[it.preprint ? 'pp' : it.kind] || KIND.art;
-  const scholar = `https://scholar.google.com/scholar?q=${encodeURIComponent(it.title)}`;
-  const trans = `https://translate.google.com/translate?sl=auto&tl=es&u=${encodeURIComponent(it.pmcid ? `https://pmc.ncbi.nlm.nih.gov/articles/${it.pmcid}/` : it.url)}`;
+  const scholar = `https://scholar.google.com/scholar?q=${enc(it.title)}`;
   const isSaved = !!saved[it.id];
-  return `<article class="bx-card" style="--i:${i % PER}" data-id="${esc(it.id)}">
-    <div class="bx-top"><span class="bx-badge ${kc}">${kl}</span>${it.oa ? '<span class="bx-badge t-oa">Acceso abierto</span>' : ''}<span class="bx-yr">${esc(it.year || '')}</span></div>
+  const essHtml = it.esTr
+    ? `<div class="bx-ess"><span class="bx-ess-l">Lo esencial · en español</span>${esc(it.esTr)}<span class="bx-tr-note">Traducción automática (MyMemory). <button type="button" data-act="orig">Ver original</button></span></div>`
+    : ess ? `<div class="bx-ess"><span class="bx-ess-l">${it.kind === 'reg' ? 'De qué trata' : 'Lo esencial'}</span>${mark(ess)}</div>` : '<p class="bx-key">Este artículo no tiene resumen disponible en la base de datos.</p>';
+  const get = it.pdf ? `<a class="bx-btn pdf" href="${esc(it.pdf)}" target="_blank" rel="noopener">↓ PDF gratis</a>`
+    : it.full ? `<a class="bx-btn pdf" href="${esc(it.full)}" target="_blank" rel="noopener">${it.kind === 'reg' ? 'Ver resultados ↗' : 'Texto completo gratis ↗'}</a>`
+    : it.kind === 'reg' ? '' : `<a class="bx-btn" href="${scholar}" target="_blank" rel="noopener">Buscar PDF</a>`;
+  const esFull = it.pmcid ? `https://pmc-ncbi-nlm-nih-gov.translate.goog/articles/${it.pmcid}/?_x_tr_sl=en&_x_tr_tl=es&_x_tr_hl=es` : '';
+  return `<article class="bx-card" style="--i:${i % PER}${still ? ';animation:none' : ''}" data-id="${esc(it.id)}">
+    <div class="bx-top"><span class="bx-badge ${kc}">${kl}</span>${it.status ? `<span class="bx-badge t-st">${esc(ST_ES[it.status] || it.status)}</span>` : ''}${it.oa && it.kind !== 'reg' ? '<span class="bx-badge t-oa">Acceso abierto</span>' : ''}${it.kind === 'reg' && it.oa ? '<span class="bx-badge t-oa">Con resultados</span>' : ''}<span class="bx-yr">${esc(it.year || '')}</span></div>
     <h3 class="bx-title"><a href="${esc(it.url)}" target="_blank" rel="noopener">${mark(it.title)}</a></h3>
-    <p class="bx-auth">${esc(authLine(it.authors))}${it.journal ? ` · <i>${esc(it.journal)}</i>` : ''}</p>
-    ${ess ? `<div class="bx-ess"><span class="bx-ess-l">Lo esencial</span>${mark(ess)}</div>` : '<p class="bx-key">Este artículo no tiene resumen disponible en la base de datos.</p>'}
-    ${key && key !== ess ? `<p class="bx-key"><b>Dato clave:</b> ${esc(key)}</p>` : ''}
+    <p class="bx-auth">${esc(it.kind === 'reg' ? (it.authors[0]?.last ? 'Patrocinador: ' + it.authors[0].last : '') : authLine(it.authors))}${it.journal && it.kind !== 'reg' ? ` · <i>${esc(it.journal)}</i>` : ''}</p>
+    ${essHtml}
+    ${key && key !== ess && !it.esTr ? `<p class="bx-key">${it.kind === 'reg' ? '' : '<b>Dato clave:</b> '}${esc(key)}</p>` : ''}
     ${secs.length ? `<details class="bx-abs"><summary>Resumen completo</summary><div class="bx-abs-body">${secs.map((s) => `<div>${s.h ? `<h4>${esc(headEs(s.h))}</h4>` : ''}<p>${esc(s.t)}</p></div>`).join('')}</div></details>` : ''}
     <div class="bx-acts">
-      ${it.pdf ? `<a class="bx-btn pdf" href="${esc(it.pdf)}" target="_blank" rel="noopener">↓ PDF gratis</a>` : `<a class="bx-btn" href="${scholar}" target="_blank" rel="noopener">Buscar PDF</a>`}
-      <a class="bx-btn" href="${esc(it.url)}" target="_blank" rel="noopener">Leer artículo ↗</a>
+      ${get}
+      <a class="bx-btn" href="${esc(it.url)}" target="_blank" rel="noopener">${it.kind === 'reg' ? 'Ver registro ↗' : 'Leer artículo ↗'}</a>
       <button type="button" class="bx-btn" data-act="cite">❝ Citar</button>
       <button type="button" class="bx-btn" data-act="save" aria-pressed="${isSaved}">${isSaved ? '★ Guardado' : '☆ Guardar'}</button>
-      <a class="bx-btn" href="${trans}" target="_blank" rel="noopener">Traducir</a>
+      ${ess && !it.esTr ? '<button type="button" class="bx-btn" data-act="tr">Traducir al español</button>' : ''}
+      ${esFull ? `<a class="bx-btn" href="${esFull}" target="_blank" rel="noopener">Artículo completo en español ↗</a>` : ''}
     </div>
     <div class="bx-foot">
-      <span>Citado por ${it.cites.toLocaleString('es-MX')}</span>
+      ${it.cites >= 0 ? `<span>Citado por ${it.cites.toLocaleString('es-MX')}</span>` : ''}
+      ${it.nct ? `<span>${esc(it.nct)}</span>` : ''}
       ${it.pmid ? `<a href="https://pubmed.ncbi.nlm.nih.gov/${esc(it.pmid)}/" target="_blank" rel="noopener">PMID ${esc(it.pmid)}</a>` : ''}
       ${it.pmcid ? `<a href="https://pmc.ncbi.nlm.nih.gov/articles/${esc(it.pmcid)}/" target="_blank" rel="noopener">${esc(it.pmcid)}</a>` : ''}
       ${it.doi ? `<a href="https://doi.org/${esc(it.doi)}" target="_blank" rel="noopener">DOI ${esc(it.doi)}</a>` : ''}
@@ -513,11 +825,27 @@ function card(it: Item, i: number) {
   </article>`;
 }
 
+function alsoLinks() {
+  const es = S.q, en = S.id ? S.q : S.qx;
+  const L = [
+    ['SciELO', `https://search.scielo.org/?q=${enc(es)}&lang=es`],
+    ['LILACS · BVS', `https://pesquisa.bvsalud.org/portal/?lang=es&q=${enc(es)}`],
+    ['PEDro', `https://search.pedro.org.au/search-results?calc_text=${enc(en.replace(/["()*]/g, ' ').replace(/\s+/g, ' ').trim())}&-find=Search`],
+    ['Revisiones Cochrane', `https://pubmed.ncbi.nlm.nih.gov/?term=${enc(`(${en}) AND "Cochrane Database Syst Rev"[ta]`)}`],
+    ['Google Scholar', `https://scholar.google.com/scholar?q=${enc(en)}`],
+  ];
+  return `<span class="bx-also">Buscar también en: ${L.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${n} ↗</a>`).join('')}</span>`;
+}
 function statusBar() {
-  const note = S.qx !== S.q ? `<span class="bx-q-note">Buscando en inglés: <b>${esc(S.qx)}</b> · <button type="button" data-act="raw">buscar tal cual lo escribí</button></span>` : '';
-  status.innerHTML = `<span><b>${S.total.toLocaleString('es-MX')}</b> artículos · ${S.src === 'epmc' ? 'PubMed · Europe PMC' : 'OpenAlex'}</span>
-    <label>Ordenar <select id="bx-sort"><option value="rel">Relevancia</option><option value="cit">Más citados</option><option value="new">Más recientes</option></select></label>${note}`;
-  ($('#bx-sort') as HTMLSelectElement).value = S.sort;
+  const note = S.id ? `<span class="bx-q-note">Búsqueda por ${S.id.doi ? 'DOI' : 'PMID'}: <b>${esc(S.id.doi || S.id.pmid)}</b></span>`
+    : S.qx !== S.q ? `<span class="bx-q-note">Buscando en inglés: <b>${esc(S.qx)}</b> · <button type="button" data-act="raw">buscar tal cual lo escribí</button></span>` : '';
+  const na = S.id ? [] : [...S.f].filter((f) => !CAN[S.src].f.includes(f)).map((f) => CHIP[f]);
+  const naSort = S.sort !== sortOf() ? (S.sort === 'cit' ? 'Más citados' : 'Más recientes') : '';
+  const naTxt = na.length || naSort ? `<span class="bx-na">${NAME[S.src]} no permite: ${[...na, naSort].filter(Boolean).join(', ')}. Para usarlo cambia a Europe PMC u OpenAlex.</span>` : '';
+  const opts = [['rel', 'Relevancia'], ['cit', 'Más citados'], ['new', 'Más recientes']].filter(([v]) => CAN[S.src].sort.includes(v));
+  status.innerHTML = `<span><b>${S.total.toLocaleString('es-MX')}</b> ${S.src === 'ct' ? 'ensayos' : 'artículos'} · ${NAME[S.src]}</span>
+    <label>Ordenar <select id="bx-sort">${opts.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></label>${note}${naTxt}${alsoLinks()}`;
+  ($('#bx-sort') as HTMLSelectElement).value = sortOf();
 }
 
 function setSrc(src: string) {
@@ -526,45 +854,50 @@ function setSrc(src: string) {
 async function run(append = false, fallback = true) {
   if (!S.q) return;
   S.ctl?.abort(); const ctl = (S.ctl = new AbortController());
+  const seq = ++S.seq;
   let timedOut = false;
-  const timer = window.setTimeout(() => { timedOut = true; ctl.abort(); }, 12000);
+  const timer = window.setTimeout(() => { timedOut = true; ctl.abort(); }, S.src === 'epmc' || S.src === 'cr' ? 22000 : 15000);
   if (!append) {
-    S.cursor = '*'; S.page = 1; S.shown = 0;
+    S.cursor = '*'; S.token = ''; S.page = 1; S.shown = 0;
     results.innerHTML = '<div class="bx-skel"></div><div class="bx-skel"></div><div class="bx-skel"></div>';
     status.innerHTML = ''; empty.hidden = true; more.hidden = true;
     syncURL();
   } else { more.disabled = true; more.textContent = 'Cargando…'; }
   try {
-    const res = await fetch(S.src === 'epmc' ? urlEPMC() : urlOA(), { signal: ctl.signal });
-    if (!res.ok) throw new Error(String(res.status));
-    const data = await res.json();
-    let items: Item[];
-    if (S.src === 'epmc') { S.total = data.hitCount || 0; items = (data.resultList?.result || []).map(fromEPMC); S.cursor = data.nextCursorMark || ''; }
-    else { S.total = data.meta?.count || 0; items = (data.results || []).map(fromOA); S.page++; }
-    items.forEach((it) => store.set(it.id, it));
-    const html = items.map((it, i) => card(it, i)).join('');
+    const pg = await PAGE[S.src](ctl.signal);
+    if (seq !== S.seq) return;
+    S.total = pg.total;
+    pg.items.forEach((it) => store.set(it.id, it));
+    const html = pg.items.map((it, i) => card(it, i)).join('');
     if (!append) {
       statusBar();
-      results.innerHTML = html || `<div class="bx-msg"><h3>Sin resultados</h3><p>Prueba con menos filtros, otras palabras${S.src === 'epmc' ? ' o cambia a OpenAlex' : ' o cambia a PubMed · Europe PMC'}.</p></div>`;
+      results.innerHTML = html || `<div class="bx-msg"><h3>Sin resultados</h3><p>${S.id ? `Ese ${S.id.doi ? 'DOI' : 'PMID'} no aparece en ${NAME[S.src]}. Prueba con otra fuente.` : 'Prueba con menos filtros, otras palabras o cambia de fuente.'}</p></div>`;
     } else results.insertAdjacentHTML('beforeend', html);
-    S.shown += items.length;
-    more.hidden = !(items.length === PER && S.shown < S.total && (S.src === 'oa' || S.cursor));
+    S.shown += pg.items.length;
+    more.hidden = !(pg.items.length && pg.more);
+    if (S.src !== 'ct') enrich(pg.items, seq);
   } catch (e: any) {
+    if (seq !== S.seq) return;
     if (e.name === 'AbortError' && !timedOut) return;
     if (!append && fallback) {
-      const other = S.src === 'epmc' ? 'oa' : 'epmc';
-      toast(`${S.src === 'epmc' ? 'Europe PMC' : 'OpenAlex'} no respondió · probando con ${other === 'oa' ? 'OpenAlex' : 'Europe PMC'}`);
+      const other = FALL[S.src];
+      toast(`${NAME[S.src]} no respondió · probando con ${NAME[other]}`);
       setSrc(other); clearTimeout(timer); return run(false, false);
     }
-    if (!append) results.innerHTML = `<div class="bx-msg"><h3>No pudimos conectar</h3><p>La base de datos no respondió. Revisa tu conexión o prueba con la otra fuente.</p></div>`;
+    if (!append) results.innerHTML = `<div class="bx-msg"><h3>No pudimos conectar</h3><p>La base de datos no respondió. Revisa tu conexión o prueba con otra fuente.</p></div>`;
     else toast('No se pudieron cargar más resultados');
   } finally { clearTimeout(timer); more.disabled = false; more.textContent = 'Cargar más resultados'; }
 }
 
-function search(q: string) {
+async function search(q: string) {
   S.q = q.trim(); if (!S.q) { $('#bx-q').focus(); return; }
-  S.qx = S.tr ? translate(S.q) : S.q;
-  const words = S.qx.replace(/["()*]/g, ' ').split(/\s+/).filter((w) => w.length > 3 && !/^(and|or|not)$/i.test(w));
+  S.id = idOf(S.q);
+  if (S.id) S.qx = S.q;
+  else if (S.tr) {
+    results.innerHTML = '<div class="bx-skel"></div><div class="bx-skel"></div><div class="bx-skel"></div>'; empty.hidden = true; status.innerHTML = '';
+    S.qx = await toEnglish(S.q);
+  } else S.qx = S.q;
+  const words = S.id ? [] : S.qx.replace(/["()*]/g, ' ').split(/\s+/).filter((w) => w.length > 3 && !/^(and|or|not)$/i.test(w));
   terms = words.length ? new RegExp(`\\b(${words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'gi') : null;
   run();
 }
@@ -581,18 +914,32 @@ function syncURL() {
   history.replaceState(null, '', `${location.pathname}?${p}`);
 }
 
+// ───────── traducir lo esencial al español ─────────
+async function trToEs(text: string) {
+  const chunks: string[] = []; let cur = '';
+  for (const s of sentences(text)) { if ((cur + ' ' + s).length > 450 && cur) { chunks.push(cur); cur = s; } else cur = cur ? cur + ' ' + s : s; }
+  if (cur) chunks.push(cur);
+  const out = await Promise.all(chunks.slice(0, 4).map((c) => mymemory(c, 'en|es', 8000)));
+  return out.some((x) => !x) ? null : out.join(' ');
+}
+
 // ───────── citas ─────────
-function apa(it: Item) {
+/** Quita el desambiguador de NLM del nombre de la revista: "Healthcare (Basel, Switzerland)" → "Healthcare". */
+const jname = (j: string) => j.replace(/\s*\([^)]*\)\s*$/, '').trim().split(' ').map((w, i) => (i && /^(of|in|and|the|for|on|at|to|de|del|la|las|el|los|y|en|e|da|do|der|und)$/i.test(w) ? w.toLowerCase() : w.charAt(0).toUpperCase() + w.slice(1))).join(' ');
+function apa(it: Item, html = false) {
+  if (it.kind === 'reg') return `${it.authors[0]?.last ? it.authors[0].last.replace(/\.$/, '') + '. ' : ''}(${it.year || 's. f.'}). ${it.title.replace(/\.$/, '')} (Identificador ${it.nct}). ClinicalTrials.gov. ${it.url}`;
   const a = it.authors.map((x) => `${x.last}${x.ini ? ', ' + x.ini.split('').map((c) => c + '.').join(' ') : ''}`);
   let au = '';
   if (a.length === 1) au = a[0];
   else if (a.length && a.length <= 20) au = a.slice(0, -1).join(', ') + ', & ' + a[a.length - 1];
   else if (a.length > 20) au = a.slice(0, 19).join(', ') + ', … ' + a[a.length - 1];
   const t = it.title.replace(/\.$/, '');
-  const src = it.journal ? ` ${it.journal}${it.vol ? `, ${it.vol}` : ''}${it.issue ? `(${it.issue})` : ''}${it.pages ? `, ${it.pages}` : ''}.` : '';
-  return `${au ? au + ' ' : ''}(${it.year || 's. f.'}). ${t}.${src}${it.doi ? ` https://doi.org/${it.doi}` : it.url ? ' ' + it.url : ''}`;
+  const I = (x: string) => (html ? `<i>${esc(x)}</i>` : x), E = (x: string) => (html ? esc(x) : x);
+  const src = it.journal ? ` ${I(jname(it.journal) + (it.vol ? `, ${it.vol}` : ''))}${it.issue ? E(`(${it.issue})`) : ''}${it.pages ? E(`, ${it.pages}`) : ''}.` : '';
+  return `${E(au ? au + ' ' : '')}${E(`(${it.year || 's. f.'}). ${t}.`)}${src}${E(it.doi ? ` https://doi.org/${it.doi}` : it.url ? ' ' + it.url : '')}`;
 }
 function van(it: Item) {
+  if (it.kind === 'reg') return `${it.authors[0]?.last ? it.authors[0].last.replace(/\.$/, '') + '. ' : ''}${it.title.replace(/\.$/, '')}. ClinicalTrials.gov identifier: ${it.nct}. Disponible en: ${it.url}`;
   const a = it.authors.map((x) => `${x.last} ${x.ini}`.trim());
   const au = a.length > 6 ? a.slice(0, 6).join(', ') + ', et al' : a.join(', ');
   const t = it.title.replace(/\.$/, '');
@@ -601,15 +948,15 @@ function van(it: Item) {
 function ris(list: Item[]) {
   return list.map((it) => {
     const [sp, ep] = (it.pages || '').split('-');
-    const L = [['TY', 'JOUR'], ['TI', it.title], ...it.authors.map((x) => ['AU', `${x.last}, ${x.first || x.ini}`]), ['PY', it.year], ['JO', it.journal], ['VL', it.vol], ['IS', it.issue], ['SP', sp], ['EP', ep], ['DO', it.doi], ['AN', it.pmid], ['UR', it.url], ['AB', strip(it.abs)]];
+    const L = [['TY', it.kind === 'reg' ? 'DBASE' : 'JOUR'], ['TI', it.title], ...it.authors.map((x) => ['AU', `${x.last}${x.first || x.ini ? ', ' + (x.first || x.ini) : ''}`]), ['PY', it.year], ['JO', it.journal], ['VL', it.vol], ['IS', it.issue], ['SP', sp], ['EP', ep], ['DO', it.doi], ['AN', it.pmid || it.nct], ['UR', it.url], ['AB', strip(it.abs)]];
     return L.filter((x) => x[1]).map(([k, v]) => `${k}  - ${v}`).join('\r\n') + '\r\nER  - ';
   }).join('\r\n\r\n') + '\r\n';
 }
 function bib(list: Item[]) {
   return list.map((it) => {
     const key = (norm(it.authors[0]?.last || 'anon').replace(/[^a-z]/g, '') + (it.year || '') + (norm(it.title).match(/[a-z]{4,}/)?.[0] || '')).slice(0, 40);
-    const f = [['title', it.title], ['author', it.authors.map((x) => `${x.last}, ${x.first || x.ini}`).join(' and ')], ['journal', it.journal], ['year', it.year], ['volume', it.vol], ['number', it.issue], ['pages', (it.pages || '').replace('-', '--')], ['doi', it.doi], ['pmid', it.pmid], ['url', it.url]];
-    return `@article{${key},\n` + f.filter((x) => x[1]).map(([k, v]) => `  ${k} = {${String(v).replace(/[{}]/g, '')}}`).join(',\n') + '\n}';
+    const f = [['title', it.title], ['author', it.authors.map((x) => `${x.last}${x.first || x.ini ? ', ' + (x.first || x.ini) : ''}`).join(' and ')], ['journal', it.journal], ['year', it.year], ['volume', it.vol], ['number', it.issue], ['pages', (it.pages || '').replace('-', '--')], ['doi', it.doi], ['pmid', it.pmid], ['url', it.url]];
+    return `@${it.kind === 'reg' ? 'misc' : 'article'}{${key},\n` + f.filter((x) => x[1]).map(([k, v]) => `  ${k} = {${String(v).replace(/[{}]/g, '')}}`).join(',\n') + '\n}';
   }).join('\n\n') + '\n';
 }
 function download(name: string, text: string, type: string) {
@@ -617,18 +964,23 @@ function download(name: string, text: string, type: string) {
   a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
-async function copy(t: string, msg = 'Copiado al portapapeles') {
-  try { await navigator.clipboard.writeText(t); toast(msg); } catch { toast('No se pudo copiar'); }
+/** Copia texto; si se da html, también va con formato (cursivas de APA al pegar en Word o Docs). */
+async function copy(t: string, msg = 'Copiado al portapapeles', html?: string) {
+  try {
+    if (html && 'ClipboardItem' in window) await navigator.clipboard.write([new ClipboardItem({ 'text/plain': new Blob([t], { type: 'text/plain' }), 'text/html': new Blob([html], { type: 'text/html' }) })]);
+    else await navigator.clipboard.writeText(t);
+    toast(msg);
+  } catch { try { await navigator.clipboard.writeText(t); toast(msg); } catch { toast('No se pudo copiar'); } }
 }
 let tt = 0;
-function toast(m: string) { const el = $('#bx-toast'); el.textContent = m; el.classList.add('on'); clearTimeout(tt); tt = window.setTimeout(() => el.classList.remove('on'), 2200); }
+function toast(m: string) { const el = $('#bx-toast'); el.textContent = m; el.classList.add('on'); clearTimeout(tt); tt = window.setTimeout(() => el.classList.remove('on'), 2600); }
 
 // ───────── diálogos ─────────
 const dCite = $<HTMLDialogElement>('#bx-cite'), dSaved = $<HTMLDialogElement>('#bx-saved');
 let citing: Item | null = null, fmt = 'apa';
-const paintCite = () => { if (citing) $('#bx-cite-txt').textContent = fmt === 'apa' ? apa(citing) : van(citing); document.querySelectorAll('.bx-tabs button').forEach((b) => b.setAttribute('aria-selected', String((b as HTMLElement).dataset.fmt === fmt))); };
+const paintCite = () => { if (citing) { if (fmt === 'apa' && citing.kind !== 'reg') $('#bx-cite-txt').innerHTML = apa(citing, true); else $('#bx-cite-txt').textContent = fmt === 'apa' ? apa(citing) : van(citing); } document.querySelectorAll('.bx-tabs button').forEach((b) => b.setAttribute('aria-selected', String((b as HTMLElement).dataset.fmt === fmt))); };
 document.querySelectorAll<HTMLElement>('.bx-tabs button').forEach((b) => b.addEventListener('click', () => { fmt = b.dataset.fmt!; paintCite(); }));
-$('#bx-cite-copy').addEventListener('click', () => copy($('#bx-cite-txt').textContent || '', 'Cita copiada'));
+$('#bx-cite-copy').addEventListener('click', () => copy($('#bx-cite-txt').textContent || '', 'Cita copiada', citing && fmt === 'apa' && citing.kind !== 'reg' ? apa(citing, true) : undefined));
 $('#bx-cite-ris').addEventListener('click', () => citing && download('cita.ris', ris([citing]), 'application/x-research-info-systems'));
 $('#bx-cite-bib').addEventListener('click', () => citing && download('cita.bib', bib([citing]), 'application/x-bibtex'));
 [dCite, dSaved].forEach((d) => d.addEventListener('click', (e) => { if (e.target === d) d.close(); }));
@@ -646,29 +998,36 @@ $('#bx-saved-list').addEventListener('click', (e) => {
   const b = results.querySelector(`[data-id="${CSS.escape(id)}"] [data-act="save"]`); if (b) { b.setAttribute('aria-pressed', 'false'); b.textContent = '☆ Guardar'; }
 });
 const need = () => { const l = Object.values(saved); if (!l.length) toast('No hay artículos guardados'); return l; };
-$('#bx-exp-apa').addEventListener('click', () => { const l = need(); if (l.length) copy(l.map(apa).sort().join('\n\n'), `${l.length} citas copiadas (APA)`); });
+$('#bx-exp-apa').addEventListener('click', () => { const l = need(); if (l.length) { const o = [...l].sort((a, b) => apa(a).localeCompare(apa(b), 'es')); copy(o.map((x) => apa(x)).join('\n\n'), `${l.length} citas copiadas (APA)`, o.map((x) => `<p style="padding-left:.5in;text-indent:-.5in">${x.kind === 'reg' ? esc(apa(x)) : apa(x, true)}</p>`).join('')); } });
 $('#bx-exp-ris').addEventListener('click', () => { const l = need(); if (l.length) download('giaf-bibliografia.ris', ris(l), 'application/x-research-info-systems'); });
 $('#bx-exp-bib').addEventListener('click', () => { const l = need(); if (l.length) download('giaf-bibliografia.bib', bib(l), 'application/x-bibtex'); });
 $('#bx-exp-clr').addEventListener('click', () => { if (Object.keys(saved).length && confirm('¿Quitar todos los artículos guardados?')) { saved = {}; persist(); paintSaved(); results.querySelectorAll('[data-act="save"]').forEach((b) => { b.setAttribute('aria-pressed', 'false'); b.textContent = '☆ Guardar'; }); } });
 
 // ───────── eventos ─────────
-results.addEventListener('click', (e) => {
+results.addEventListener('click', async (e) => {
   const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-act]'); if (!btn) return;
   const it = store.get(btn.closest<HTMLElement>('.bx-card')!.dataset.id!); if (!it) return;
-  if (btn.dataset.act === 'cite') { citing = it; paintCite(); dCite.showModal(); }
-  if (btn.dataset.act === 'save') {
+  const act = btn.dataset.act;
+  if (act === 'cite') { citing = it; paintCite(); dCite.showModal(); }
+  if (act === 'save') {
     if (saved[it.id]) { delete saved[it.id]; btn.setAttribute('aria-pressed', 'false'); btn.textContent = '☆ Guardar'; }
     else { saved[it.id] = it; btn.setAttribute('aria-pressed', 'true'); btn.textContent = '★ Guardado'; toast('Guardado en tu bibliografía'); }
     persist();
   }
+  if (act === 'tr') {
+    const secs = sections(it.abs); const ess = it.kind === 'reg' ? sentences(secs.map((x) => x.t).join(' ')).slice(0, 2).join(' ') : essence(secs); const key = it.kind === 'reg' ? '' : keyResult(secs);
+    btn.textContent = 'Traduciendo…'; (btn as HTMLButtonElement).disabled = true;
+    const out = await trToEs(key && key !== ess ? `${ess} ${key}` : ess);
+    if (!out) { toast('El traductor llegó a su límite de hoy. Usa "Traducir" de tu navegador.'); btn.textContent = 'Traducir al español'; (btn as HTMLButtonElement).disabled = false; return; }
+    it.esTr = out; repaint(it);
+  }
+  if (act === 'orig') { it.esTr = undefined; repaint(it); }
 });
 status.addEventListener('change', (e) => { const t = e.target as HTMLSelectElement; if (t.id === 'bx-sort') { S.sort = t.value; run(); } });
 status.addEventListener('click', (e) => { if ((e.target as HTMLElement).dataset.act === 'raw') { S.tr = false; ($('#bx-tr') as HTMLInputElement).checked = false; search(S.q); } });
 more.addEventListener('click', () => run(true));
 $('#bx-form').addEventListener('submit', (e) => { e.preventDefault(); search(($('#bx-q') as HTMLInputElement).value); });
-document.querySelectorAll<HTMLElement>('.bx-seg button').forEach((b) => b.addEventListener('click', () => {
-  S.src = b.dataset.src!; document.querySelectorAll('.bx-seg button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); if (S.q) run();
-}));
+document.querySelectorAll<HTMLElement>('.bx-seg button').forEach((b) => b.addEventListener('click', () => { setSrc(b.dataset.src!); if (S.q) run(); }));
 document.querySelectorAll<HTMLElement>('.bx-chip').forEach((b) => b.addEventListener('click', () => {
   const f = b.dataset.f!; S.f.has(f) ? S.f.delete(f) : S.f.add(f); b.setAttribute('aria-pressed', String(S.f.has(f))); if (S.q) run();
 }));
@@ -692,11 +1051,13 @@ document.addEventListener('keydown', (e) => {
 
 // ───────── estado inicial desde la URL ─────────
 const P = new URLSearchParams(location.search);
-if (P.get('src') === 'oa') { S.src = 'oa'; document.querySelectorAll('.bx-seg button').forEach((x) => x.setAttribute('aria-pressed', String((x as HTMLElement).dataset.src === 'oa'))); }
-(P.get('f') || '').split(',').filter(Boolean).forEach((f) => { S.f.add(f); document.querySelector(`.bx-chip[data-f="${CSS.escape(f)}"]`)?.setAttribute('aria-pressed', 'true'); });
+if (P.get('src') && NAME[P.get('src')!]) setSrc(P.get('src')!);
+(P.get('f') || '').split(',').filter((f) => CHIP[f]).forEach((f) => { S.f.add(f); document.querySelector(`.bx-chip[data-f="${CSS.escape(f)}"]`)?.setAttribute('aria-pressed', 'true'); });
 if (P.get('sort')) S.sort = P.get('sort')!;
 if (P.get('y0')) ($('#bx-y0') as HTMLInputElement).value = S.y0 = P.get('y0')!;
 if (P.get('y1')) ($('#bx-y1') as HTMLInputElement).value = S.y1 = P.get('y1')!;
 if (P.get('tr') === '0') { S.tr = false; ($('#bx-tr') as HTMLInputElement).checked = false; }
 if (P.get('q')) { ($('#bx-q') as HTMLInputElement).value = P.get('q')!; search(P.get('q')!); }
+// Exponer funciones de prueba solo en desarrollo
+if (import.meta.env.DEV) (window as any).__bx = { toEnglish, idOf, apa, van, store, S };
 </script>
