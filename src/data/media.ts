@@ -31,25 +31,9 @@ export const media: MediaItem[] = [
     alt: 'Collage de periódicos con el titular «¿Fuentes?» y un sello que dice «No cuenta»',
     url: 'https://www.instagram.com/p/DglxyhRy9qR/',
   },
-  {
-    titulo: 'El hombre que dibujó el cerebro',
-    tipo: 'reel',
-    fecha: '2026-12-04',
-    img: '/media/giaf-cajal.webp',
-    alt: 'Retrato de Golgi junto a neuronas teñidas con nitrato de plata, año 1873',
-    url: `${INSTAGRAM}/reels/`, // TODO: pegar el link real del reel
-  },
-  {
-    titulo: 'Citas y referencias',
-    tipo: 'post',
-    fecha: '2026-12-03',
-    img: '/media/citas-referencias.webp',
-    alt: 'Regina Parra lee un holograma con el título Citas y Referencias',
-    url: INSTAGRAM, // TODO: pegar el link real del carrusel
-  },
 ];
 
-// Aún no se sube a Instagram. Cuando se suba: pega el link en `url`, quita los // y muévelo dentro de `media`.
+// Aún no se suben a Instagram. Cuando se suba uno: pega el link en `url`, quita los // y muévelo dentro de `media`.
 //   {
 //     titulo: 'Cajal vs. Golgi: el duelo',
 //     tipo: 'reel',
@@ -57,4 +41,20 @@ export const media: MediaItem[] = [
 //     img: '/media/giaf-duelo-v2.webp',
 //     alt: 'Recortes de Camillo Golgi y Santiago Ramón y Cajal bajo el título «Reazione nera»',
 //     url: `${INSTAGRAM}/reels/`, // TODO: pegar el link real del reel
+//   },
+//   {
+//     titulo: 'El hombre que dibujó el cerebro',
+//     tipo: 'reel',
+//     fecha: '2026-12-04',
+//     img: '/media/giaf-cajal.webp',
+//     alt: 'Retrato de Golgi junto a neuronas teñidas con nitrato de plata, año 1873',
+//     url: `${INSTAGRAM}/reels/`, // TODO: pegar el link real del reel
+//   },
+//   {
+//     titulo: 'Citas y referencias',
+//     tipo: 'post',
+//     fecha: '2026-12-03',
+//     img: '/media/citas-referencias.webp',
+//     alt: 'Regina Parra lee un holograma con el título Citas y Referencias',
+//     url: INSTAGRAM, // TODO: pegar el link real del carrusel
 //   },
