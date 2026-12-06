@@ -29,15 +29,7 @@ export const media: MediaItem[] = [
     fecha: '2026-12-05',
     img: '/media/giaf-buscador-v4.webp',
     alt: 'Collage de periódicos con el titular «¿Fuentes?» y un sello que dice «No cuenta»',
-    url: `${INSTAGRAM}/reels/`, // TODO: pegar el link real del reel
-  },
-  {
-    titulo: 'Cajal vs. Golgi: el duelo',
-    tipo: 'reel',
-    fecha: '2026-12-05',
-    img: '/media/giaf-duelo-v2.webp',
-    alt: 'Recortes de Camillo Golgi y Santiago Ramón y Cajal bajo el título «Reazione nera»',
-    url: `${INSTAGRAM}/reels/`, // TODO: pegar el link real del reel
+    url: 'https://www.instagram.com/p/DglxyhRy9qR/',
   },
   {
     titulo: 'El hombre que dibujó el cerebro',
@@ -56,3 +48,13 @@ export const media: MediaItem[] = [
     url: INSTAGRAM, // TODO: pegar el link real del carrusel
   },
 ];
+
+// Aún no se sube a Instagram. Cuando se suba: pega el link en `url`, quita los // y muévelo dentro de `media`.
+//   {
+//     titulo: 'Cajal vs. Golgi: el duelo',
+//     tipo: 'reel',
+//     fecha: '2026-12-05',
+//     img: '/media/giaf-duelo-v2.webp',
+//     alt: 'Recortes de Camillo Golgi y Santiago Ramón y Cajal bajo el título «Reazione nera»',
+//     url: `${INSTAGRAM}/reels/`, // TODO: pegar el link real del reel
+//   },
