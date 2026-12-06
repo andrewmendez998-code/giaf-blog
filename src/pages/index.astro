@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import IgCarousel from '../components/IgCarousel.astro';
+import MediaRedes from '../components/MediaRedes.astro';
 import { proyectos } from '../data/proyectos';
 import { coordinaciones } from '../data/equipo';
 import { citasSlides } from '../data/noticias';
@@ -138,6 +139,9 @@ const valores = ['Respeto', 'Ética profesional', 'Trabajo en equipo', 'Discipli
     </div>
   </div>
 </section>
+
+<!-- ══ MEDIA / REDES ══ (datos en src/data/media.ts) -->
+<MediaRedes />
 
 <!-- ══ NOTICIAS ══ -->
 <section id="noticias">

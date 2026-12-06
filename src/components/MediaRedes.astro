@@ -1,0 +1,84 @@
+---
+/**
+ * Media / Redes: tarjetas ligeras con lo último de Instagram.
+ * Los datos se editan en src/data/media.ts (sin embeds ni APIs).
+ */
+import { media, redes } from '../data/media';
+
+const items = [...media].sort((a, b) => b.fecha.localeCompare(a.fecha)).slice(0, 4);
+const fmt = (f: string) =>
+  new Date(`${f}T12:00:00`).toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric' }).replace('.', '');
+const igPath = 'M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z';
+---
+<section id="media" aria-labelledby="media-title">
+  <div class="section-inner">
+    <div class="section-head">
+      <div class="reveal">
+        <p class="section-label">Media · Redes</p>
+        <h2 class="section-title" id="media-title">Lo nuevo <em>en Instagram</em></h2>
+        <p class="section-desc">Reels de historia de la ciencia, herramientas y capacitaciones. Toca una tarjeta para verla en Instagram.</p>
+      </div>
+      <div class="md-redes reveal">
+        {redes.map((r, i) => (
+          <a href={r.url} target="_blank" rel="noopener" class={i === 0 ? 'md-btn md-btn-ig' : 'md-btn'}>
+            {i === 0 && <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={igPath}/></svg>}
+            <span>{r.usuario}</span>
+            <span class="sr-only"> ({r.nombre}, se abre en otra pestaña)</span>
+          </a>
+        ))}
+      </div>
+    </div>
+
+    <ul class="md-grid stagger" role="list">
+      {items.map((m) => (
+        <li>
+          <a href={m.url} target="_blank" rel="noopener" class="md-card">
+            <div class="md-thumb">
+              <img src={m.img} alt={m.alt} width="480" height="600" loading="lazy" decoding="async"/>
+              <span class="md-tipo">{m.tipo === 'reel' ? 'Reel' : 'Post'}</span>
+              {m.tipo === 'reel' && (
+                <span class="md-play" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>
+                </span>
+              )}
+            </div>
+            <div class="md-meta">
+              <h3 class="md-title">{m.titulo}</h3>
+              <time datetime={m.fecha}>{fmt(m.fecha)}</time>
+            </div>
+            <span class="sr-only"> — ver {m.tipo === 'reel' ? 'el reel' : 'la publicación'} en Instagram (se abre en otra pestaña)</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+.md-redes { display: flex; flex-wrap: wrap; gap: .6rem; }
+.md-btn { display: inline-flex; align-items: center; gap: .5rem; padding: .7rem 1.15rem; border-radius: 99px; border: 1.5px solid var(--border); color: var(--blue); background: #fff; font: 600 .86rem var(--sans); text-decoration: none; transition: border-color .2s, color .2s, transform .2s var(--ease-out); }
+.md-btn:hover { border-color: var(--blue); color: var(--navy); transform: translateY(-2px); }
+.md-btn-ig { background: var(--blue); border-color: var(--blue); color: #fff; }
+.md-btn-ig:hover { background: var(--navy); border-color: var(--navy); color: #fff; }
+
+.md-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; }
+.md-grid > li { display: flex; }
+.md-card { display: flex; flex-direction: column; width: 100%; text-decoration: none; color: inherit; border-radius: var(--radius); background: #fff; border: 1px solid var(--border-lt); overflow: hidden; box-shadow: var(--shadow-sm); transition: transform .35s var(--ease-out), box-shadow .35s var(--ease-out); }
+.md-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
+.md-card:focus-visible { outline: 3px solid var(--blue-lt); outline-offset: 3px; border-radius: var(--radius); }
+.md-thumb { position: relative; aspect-ratio: 4 / 5; overflow: hidden; background: var(--paper); }
+.md-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s var(--ease-out); }
+.md-card:hover .md-thumb img { transform: scale(1.04); }
+.md-tipo { position: absolute; top: .7rem; left: .7rem; font-family: var(--mono); font-size: .6rem; letter-spacing: .16em; text-transform: uppercase; color: #fff; background: rgba(12,31,63,.78); padding: .3rem .6rem; border-radius: 99px; }
+.md-play { position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: rgba(26,79,160,.88); box-shadow: 0 8px 24px rgba(12,31,63,.35); transition: transform .3s var(--ease-out), background .3s; }
+.md-play svg { margin-left: 3px; }
+.md-card:hover .md-play { transform: scale(1.1); background: var(--blue-lt); }
+.md-meta { padding: .9rem 1rem 1.05rem; }
+.md-title { font-family: var(--serif); font-size: 1.2rem; font-weight: 600; line-height: 1.15; color: var(--navy); margin: 0 0 .35rem; }
+.md-meta time { font-family: var(--mono); font-size: .62rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@media (max-width: 960px) { .md-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 420px) { .md-grid { gap: .8rem; } .md-title { font-size: 1.05rem; } .md-meta { padding: .75rem .8rem .9rem; } }
+@media (prefers-reduced-motion: reduce) { .md-card, .md-thumb img, .md-play, .md-btn { transition: none; } }
+</style>
