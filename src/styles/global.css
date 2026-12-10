@@ -109,7 +109,8 @@ nav#navbar.scrolled { --nav-h: 64px; height: 64px; background: rgba(255,255,255,
 }
 .nav-links a:hover { color: var(--blue); }
 .nav-links a:hover::after, .nav-links a[aria-current="page"]::after { transform: scaleX(1); transform-origin: left; }
-.nav-links a[aria-current="page"] { color: var(--blue); }
+.nav-links a[aria-current="page"]:not(.btn-nav) { color: var(--blue); }
+.nav-links .btn-nav[aria-current="page"] { background: var(--navy); }
 .nav-ig svg { transition: transform .3s var(--ease-out); }
 .nav-ig:hover { color: #c13584 !important; }
 .nav-ig:hover svg { transform: rotate(-10deg) scale(1.15); }
@@ -119,6 +120,29 @@ nav#navbar.scrolled { --nav-h: 64px; height: 64px; background: rgba(255,255,255,
   transition: background .25s, transform .25s var(--ease-out), box-shadow .25s;
 }
 .nav-links .btn-nav:hover { color: #fff; background: var(--navy); transform: translateY(-1px); }
+.nav-links .btn-nav:active { transform: translateY(0) scale(.96); transition-duration: .1s; }
+
+/* Pastilla que se desliza entre las secciones del menú (solo escritorio, la pone el script) */
+.nav-links { position: relative; isolation: isolate; }
+.nav-ind {
+  position: absolute; left: 0; top: 50%; height: 2.1rem; width: var(--w, 0);
+  transform: translate(var(--x, 0), -50%); border-radius: 10px; background: var(--blue-pale);
+  opacity: 0; pointer-events: none; z-index: -1;
+  transition: transform .4s var(--ease-out), width .4s var(--ease-out), opacity .25s;
+}
+.nav-ind.on { opacity: 1; }
+.nav-links.has-ind a:not(.btn-nav)::after { display: none; }
+@media (max-width: 900px) { .nav-ind { display: none; } .nav-links.has-ind a:not(.btn-nav)::after { display: block; } }
+
+/* Latido al enviar con éxito */
+@keyframes savePulse {
+  0% { box-shadow: 0 0 0 0 rgba(26,79,160,.45); transform: scale(1); }
+  35% { transform: scale(1.04); }
+  100% { box-shadow: 0 0 0 14px rgba(26,79,160,0); transform: scale(1); }
+}
+.save-pulse { animation: savePulse .6s var(--ease-out); }
+.btn-ico { display: inline-block; transition: opacity .18s, transform .3s var(--ease-out), filter .18s; }
+.btn-ico.swap { opacity: 0; transform: scale(.4); filter: blur(3px); }
 
 .nav-hamburger {
   display: none; position: relative; z-index: 210;

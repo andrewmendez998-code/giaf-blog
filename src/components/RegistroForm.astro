@@ -19,7 +19,7 @@ import { REGISTRO_URL } from '../data/config';
     </label>
     <label class="f">
       <span>Celular</span>
-      <input name="celular" type="tel" autocomplete="tel" inputmode="tel" required pattern="[0-9 +()\-]{10,20}" placeholder="81 1234 5678" />
+      <input name="celular" type="tel" autocomplete="tel" inputmode="tel" required pattern={String.raw`[0-9 +\(\)\-]{10,20}`} placeholder="81 1234 5678" />
     </label>
     <label class="f">
       <span>Matrícula</span>
@@ -40,7 +40,7 @@ import { REGISTRO_URL } from '../data/config';
   </div>
 
   <div class="reg-foot">
-    <button class="btn-primary" type="submit">Registrarme <span class="btn-arrow">→</span></button>
+    <button class="btn-primary" type="submit"><span class="btn-label">Registrarme</span> <span class="btn-arrow btn-ico">→</span></button>
     <p class="reg-msg" role="status" aria-live="polite"></p>
   </div>
 </form>
@@ -51,6 +51,18 @@ import { REGISTRO_URL } from '../data/config';
     const msg = form.querySelector('.reg-msg') as HTMLElement;
     const btn = form.querySelector('button') as HTMLButtonElement;
     const say = (t: string, ok = false) => { msg.textContent = t; msg.dataset.ok = String(ok); };
+    const ico = btn.querySelector('.btn-ico') as HTMLElement;
+    const label = btn.querySelector('.btn-label') as HTMLElement;
+    // Palomita + latido al registrarse; a los 2.5 s regresa a la flecha
+    const swap = (icon: string, text: string) => {
+      ico.classList.add('swap');
+      setTimeout(() => { ico.textContent = icon; label.textContent = text; ico.classList.remove('swap'); }, 160);
+    };
+    const done = () => {
+      swap('✓', '¡Registrado!');
+      btn.classList.remove('save-pulse'); void btn.offsetWidth; btn.classList.add('save-pulse');
+      setTimeout(() => swap('→', 'Registrarme'), 2500);
+    };
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!form.checkValidity()) { form.reportValidity(); say('Revisa los campos marcados.'); return; }
@@ -63,6 +75,7 @@ import { REGISTRO_URL } from '../data/config';
         // POST en el cuerpo (nunca en la URL). Apps Script no expone CORS, por eso no-cors.
         await fetch(url, { method: 'POST', mode: 'no-cors', body: new URLSearchParams(data as any) });
         form.reset(); say('¡Listo! Revisa tu correo: te mandamos la bienvenida.', true);
+        done();
       } catch {
         say('No se pudo enviar. Revisa tu conexión e inténtalo de nuevo.');
       } finally { btn.disabled = false; }
